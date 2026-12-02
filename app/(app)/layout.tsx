@@ -4,11 +4,18 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/navigation/Sidebar";
 import { wallet } from "@/lib/api";
+import { Menu } from "lucide-react";
+
+type AppWalletProfile = {
+  username?: string;
+  account_type?: string;
+};
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountType, setAccountType] = useState("individual");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -16,12 +23,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
+    // Reveal the protected app only after confirming the browser session.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
     wallet
       .overview()
-      .then((w: any) => {
+      .then((w: AppWalletProfile) => {
         if (w?.username) localStorage.setItem("me_username", w.username);
-        if (w?.account_type) localStorage.setItem("me_account_type", w.account_type);
+        if (w?.account_type) {
+          localStorage.setItem("me_account_type", w.account_type);
+          setAccountType(w.account_type);
+          window.dispatchEvent(new Event("linkpay:profile-updated"));
+        }
       })
       .catch(() => {});
   }, [router]);
@@ -41,25 +54,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[15rem_1fr]">
-      <div className="hidden md:block">
-        <Sidebar />
+    <div className="-mx-4 -mt-8 -mb-24 grid min-h-[calc(100vh-65px)] md:-mx-6 md:-mt-8 md:grid-cols-[252px_minmax(0,1fr)] md:-mb-8">
+      <div className="hidden border-r border-[#DDE6DF] bg-[#FBFCFB] px-3 py-5 md:block">
+        <Sidebar accountType={accountType} />
       </div>
 
-      <div className="min-w-0 space-y-6 overflow-x-hidden">
-        <div className="md:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2 text-sm font-semibold text-charcoal-700 shadow-sm transition hover:bg-surface-2"
-            aria-label="Open navigation"
-          >
-            <span aria-hidden>☰</span>
-            Menu
-          </button>
-        </div>
+      <main className="min-w-0 px-4 pb-24 pt-5 md:px-7 md:pb-8 md:pt-7 lg:px-9">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="mb-4 inline-flex h-10 items-center gap-2 rounded-xl border border-[#DDE6DF] bg-white px-3 text-sm font-semibold text-[#202823] shadow-sm md:hidden"
+          aria-label="Open navigation"
+        >
+          <Menu className="h-4 w-4" />
+          Menu
+        </button>
         {children}
-      </div>
+      </main>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
@@ -80,7 +91,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 ✕
               </button>
             </div>
-            <Sidebar onNavigate={() => setMobileOpen(false)} />
+            <Sidebar accountType={accountType} onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
       )}

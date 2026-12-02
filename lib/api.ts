@@ -110,6 +110,7 @@ export const transactions = {
 
 export const requests = {
   list: () => api("/api/payment-requests/"),
+  byRef: (ref: string) => api(`/api/payment-requests/${ref}/`),
   create: (payload: any) => api("/api/payment-requests/", { method: "POST", body: JSON.stringify(payload) }),
   pay: (ref: string) => api(`/api/payment-requests/${ref}/pay/`, { method: "POST", body: JSON.stringify({}) }),
 };
@@ -117,3 +118,65 @@ export const requests = {
 export const users = { lookup: (q: string) => api(`/api/users/lookup/?q=${encodeURIComponent(q)}`) };
 
 export const reports = { create: (payload: any) => api("/api/reports/", { method: "POST", body: JSON.stringify(payload) }) };
+
+// --- Stellar Testnet integration (SRS FR-16 / SAD §8) ---------------------
+export const stellar = {
+  status: () => api("/api/v1/stellar/status/"),
+  participants: () => api("/api/v1/stellar/participants/"),
+  participant: (id: number | string) => api(`/api/v1/stellar/participants/${id}/`),
+  participantTransactions: (id: number | string) => api(`/api/v1/stellar/participants/${id}/transactions/`),
+  transactions: () => api("/api/v1/stellar/transactions/"),
+  transaction: (id: number | string) => api(`/api/v1/stellar/transactions/${id}/`),
+};
+
+export type StellarTransaction = {
+  id: number;
+  internal_reference: string;
+  stellar_hash: string;
+  source_account: string;
+  destination_account: string;
+  source_participant: number | null;
+  destination_participant: number | null;
+  source_label: string;
+  destination_label: string;
+  amount: string;
+  asset_type: string;
+  asset_code: string;
+  asset_issuer: string;
+  memo: string;
+  description: string;
+  status: string;
+  ledger: number | null;
+  fee_charged: number | null;
+  error: string;
+  explorer_url: string;
+  horizon_url: string;
+  submitted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type StellarParticipant = {
+  id: number;
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  linkpay_id: string;
+  is_team_test_account: boolean;
+  stellar_public_key: string | null;
+  stellar_account: {
+    public_key: string;
+    display_address: string;
+    label: string;
+    is_testnet: boolean;
+    funded: boolean;
+    funded_at: string | null;
+    created_at: string;
+    explorer_url: string;
+  } | null;
+  transaction_count: number;
+  on_chain_balance_xlm?: string | null;
+  created_at: string;
+  updated_at: string;
+};

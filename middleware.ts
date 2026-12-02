@@ -11,6 +11,8 @@ const APP_ROUTES = [
   "/transactions",
   "/merchant",
   "/settings",
+  "/wallet",
+  "/beneficiaries",
 ];
 
 // Routes that should redirect to dashboard if already authenticated
@@ -46,6 +48,8 @@ export const config = {
     "/transactions/:path*",
     "/merchant/:path*",
     "/settings/:path*",
+    "/wallet/:path*",
+    "/beneficiaries/:path*",
     "/login",
     "/register",
   ],

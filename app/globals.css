@@ -1,53 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
+  --background: #f5f7f5;
+  --foreground: #202823;
 
   /* Deep charcoal navy */
-  --charcoal-950: #061424;
-  --charcoal-900: #0b234a;
-  --charcoal-800: #13325f;
-  --charcoal-700: #1e4a8f;
-  --charcoal-600: #334155;
-  --charcoal-500: #64748b;
+  --charcoal-950: #0a2f23;
+  --charcoal-900: #124b38;
+  --charcoal-800: #165a43;
+  --charcoal-700: #1d7654;
+  --charcoal-600: #3f5b4e;
+  --charcoal-500: #758078;
 
   /* Warm gold */
-  --gold-950: #451a03;
-  --gold-900: #7c3a0c;
-  --gold-800: #9a3412;
-  --gold-700: #c2410c;
-  --gold-600: #ea580c;
-  --gold-500: #f97316;
-  --gold-400: #fb923c;
-  --gold-300: #fdba74;
-  --gold-100: #ffedd5;
-  --gold-50:  #fff7ed;
+  --gold-950: #5d461c;
+  --gold-900: #745926;
+  --gold-800: #8a6b2e;
+  --gold-700: #a2823e;
+  --gold-600: #b6944c;
+  --gold-500: #d4af62;
+  --gold-400: #dfbf7e;
+  --gold-300: #ecd8a8;
+  --gold-100: #f6ecd1;
+  --gold-50:  #fcf8ee;
 
   /* Neutrals */
-  --slate-400: #64748b;
-  --slate-300: #94a3b8;
-  --slate-200: #cbd5e1;
-  --slate-100: #e2e8f0;
-  --slate-50:  #f1f5f9;
+  --slate-400: #758078;
+  --slate-300: #9aa79e;
+  --slate-200: #d7dfd9;
+  --slate-100: #e6ece8;
+  --slate-50:  #f2f6f3;
 
   /* Surfaces */
   --surface:   #ffffff;
-  --surface-2: #f8fafc;
-  --surface-3: #f1f5f9;
-  --border:    #e2e8f0;
-  --border-strong: #cbd5e1;
-  --muted:     #475569;
+  --surface-2: #f5f7f5;
+  --surface-3: #edf2ee;
+  --border:    #dde6df;
+  --border-strong: #c7d5cb;
+  --muted:     #758078;
 
   /* Status */
-  --success:        #059669;
-  --success-soft:   #dcfce7;
-  --warning:        #d97706;
-  --warning-soft:   #fef3c7;
+  --success:        #2f8f63;
+  --success-soft:   #e8f3ec;
+  --warning:        #b57b2f;
+  --warning-soft:   #f8efd9;
   --danger:         #dc2626;
   --danger-soft:    #fee2e2;
-  --info:           #2563eb;
-  --info-soft:      #dbeafe;
+  --info:           #1d7654;
+  --info-soft:      #e8f3ec;
 }
 
 @theme inline {
@@ -107,7 +107,7 @@ html { font-feature-settings: "tnum" 1; scroll-behavior: smooth; }
 }
 
 body {
-  background: linear-gradient(180deg, #ffffff 0%, #f3f7fb 100%);
+  background: #f5f7f5;
   color: var(--foreground);
   font-family: Inter, "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -130,6 +130,38 @@ body {
 }
 .animate-fade-in-up {
   animation: fade-in-up 0.5s ease-out both;
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float-gentle {
+  animation: float-gentle 6s ease-in-out infinite;
+}
+
+@keyframes float-badge {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+.animate-float-badge {
+  animation: float-badge 4.5s ease-in-out infinite;
+}
+
+@keyframes drift-image {
+  0%, 100% { transform: scale(1.03) translate3d(0, 0, 0); }
+  50% { transform: scale(1.07) translate3d(-1.5%, 1%, 0); }
+}
+.animate-drift-image {
+  animation: drift-image 18s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: .65; transform: scale(1); }
+  50% { opacity: .9; transform: scale(1.06); }
+}
+.animate-glow-pulse {
+  animation: glow-pulse 7s ease-in-out infinite;
 }
 
 @keyframes fade-in {

@@ -32,17 +32,17 @@ export function StatCard({
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <p className="text-xs uppercase tracking-wider text-muted">{title}</p>
+          <p className={cn("text-xs uppercase tracking-wider", variant === "dark" ? "text-white/60" : "text-muted")}>{title}</p>
           {trend && (
             <span className={`flex items-center gap-1 text-xs font-medium rounded-full bg-opacity-10 px-2 py-0.5 ${trendColor} ${trend.positive ? "bg-success-soft" : "bg-surface-2"}`}>
               {trend.value} {trend.label}
             </span>
           )}
         </div>
-        {icon && <div className="p-2 rounded-lg bg-surface-3 text-charcoal-500">{icon}</div>}
+        {icon && <div className={cn("rounded-lg p-2", variant === "dark" ? "bg-white/10 text-white" : "bg-surface-3 text-charcoal-500")}>{icon}</div>}
       </div>
-      <div className="text-2xl sm:text-3xl font-bold tabular-nums text-charcoal-900">{value}</div>
-      {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+      <div className={cn("text-2xl font-bold tabular-nums sm:text-3xl", variant === "dark" ? "text-white" : "text-charcoal-900")}>{value}</div>
+      {subtitle && <p className={cn("mt-1 text-sm", variant === "dark" ? "text-white/60" : "text-muted")}>{subtitle}</p>}
     </div>
   );
 }

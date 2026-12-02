@@ -4,13 +4,13 @@ export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost" | "succ
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out active:translate-y-px focus:outline-none focus:ring-2 focus:ring-gold-100 disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex min-h-10 items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out active:translate-y-px focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-success-soft disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-charcoal-800 text-white hover:bg-charcoal-900 hover:shadow-md",
-  accent: "bg-gradient-to-b from-gold-500 to-gold-600 text-white shadow-sm hover:brightness-105",
-  secondary: "bg-surface text-charcoal-700 border border-border-strong hover:bg-surface-2 hover:border-charcoal-600",
-  ghost: "bg-transparent text-gold-600 hover:bg-gold-50",
+  primary: "bg-[#124B38] text-white shadow-sm hover:bg-[#1D7654] hover:shadow-md",
+  accent: "bg-[#D4AF62] text-[#202823] shadow-sm hover:bg-[#E4C886]",
+  secondary: "bg-white text-[#202823] border border-[#C7D5CB] hover:border-[#124B38] hover:bg-[#F5F7F5]",
+  ghost: "bg-transparent text-[#124B38] hover:bg-[#E8F3EC]",
   success: "bg-success text-white hover:brightness-95",
   danger: "bg-danger text-white hover:brightness-95",
 };

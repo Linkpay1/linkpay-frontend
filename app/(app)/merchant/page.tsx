@@ -1,126 +1,168 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowUpRight, BarChart3, Users } from "lucide-react";
 import { wallet, transactions, requests } from "@/lib/api";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+
+type MerchantTransaction = {
+  id: string | number;
+  reference: string;
+  amount: string | number;
+  currency?: string;
+  status: string;
+  created_at: string;
+  sender_username?: string;
+  sender_name?: string;
+  recipient_username?: string;
+};
+
+type MerchantRequest = {
+  id: string | number;
+  reference: string;
+  amount: string | number;
+  currency?: string;
+  status: string;
+  description?: string;
+};
+
+type MerchantProfile = {
+  username?: string;
+  business_name?: string;
+  display_name?: string;
+  currency?: string;
+};
+
+async function getMerchantData() {
+  const [profile, txs, requestsList] = await Promise.all([wallet.overview(), transactions.list(), requests.list()]);
+  return {
+    profile: profile as MerchantProfile,
+    txs: Array.isArray(txs) ? txs as MerchantTransaction[] : [],
+    requests: Array.isArray(requestsList) ? requestsList as MerchantRequest[] : [],
+  };
+}
 
 export default function MerchantPage() {
-  const router = useRouter();
-  const [txs, setTxs] = useState<any[]>([]);
-  const [rqs, setRqs] = useState<any[]>([]);
-  const [w, setW] = useState<any>(null);
+  const [txs, setTxs] = useState<MerchantTransaction[]>([]);
+  const [rqs, setRqs] = useState<MerchantRequest[]>([]);
+  const [profile, setProfile] = useState<MerchantProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  async function load() {
+    setError("");
+    try {
+      const data = await getMerchantData();
+      setProfile(data.profile);
+      setTxs(data.txs);
+      setRqs(data.requests);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to load the merchant overview.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    if (!localStorage.getItem("access_token")) { router.push("/login"); return; }
+    let cancelled = false;
     (async () => {
       try {
-        const [wd, t, r] = await Promise.all([wallet.overview(), transactions.list(), requests.list()]);
-        setW(wd); setTxs(t || []); setRqs(r || []);
-      } catch (e: any) { setError(e.message); }
-      finally { setLoading(false); }
+        const data = await getMerchantData();
+        if (cancelled) return;
+        setProfile(data.profile);
+        setTxs(data.txs);
+        setRqs(data.requests);
+      } catch (cause) {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : "Unable to load the merchant overview.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     })();
-  }, [router]);
+    return () => { cancelled = true; };
+  }, []);
 
-  if (loading) return <p className="text-muted">Loading merchant dashboard…</p>;
-  if (error) return <p className="text-red-600">{error}</p>;
+  const username = profile?.username || "";
+  const sales = useMemo(() => txs.filter((tx) => tx.recipient_username === username && tx.status === "completed"), [txs, username]);
+  const totalSales = sales.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+  const todaySales = sales.filter((tx) => new Date(tx.created_at).toDateString() === new Date().toDateString());
+  const todayTotal = todaySales.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+  const pendingRequests = rqs.filter((request) => request.status === "pending");
+  const customers = new Set(sales.map((tx) => tx.sender_username).filter(Boolean)).size;
+  const currency = profile?.currency || "KES";
 
-  const me = w?.username || (typeof window !== "undefined" ? localStorage.getItem("me_username") : null);
-  const sales = txs.filter((t: any) => t.recipient_username === me && t.status === "completed");
-  const totalSales = sales.reduce((s: number, t: any) => s + Number(t.amount), 0);
-  const pendingReqs = rqs.filter((r: any) => r.status === "pending");
-  const paidReqs = rqs.filter((r: any) => r.status === "paid");
-  const supplierPayments = txs.filter((t: any) => t.sender_username === me && t.status === "completed");
-
-  const customers = Array.from(new Set(sales.map((t: any) => t.sender_username))).slice(0, 8);
+  if (loading) return <div className="space-y-5"><div className="h-10 w-64 animate-pulse rounded-lg bg-slate-200" /><div className="h-40 animate-pulse rounded-2xl bg-slate-200" /><div className="h-64 animate-pulse rounded-2xl bg-slate-200" /></div>;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Merchant dashboard</h2>
-        <a href="/requests" className="rounded-lg bg-charcoal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-charcoal-700">New request</a>
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1D7654]">Merchant workspace</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#202823] sm:text-3xl">{profile?.business_name || profile?.display_name || "Business overview"}</h1>
+          <p className="mt-2 text-sm text-[#758078]">A clear view of your LinkPay payments and requests.</p>
+        </div>
+        <Link href="/requests" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#124B38] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1D7654]">Create payment request</Link>
+      </header>
+
+      <div className="rounded-xl border border-[#DDE6DF] bg-[#F5F7F5] px-4 py-3 text-xs leading-5 text-[#526158]">
+        <strong className="text-[#202823]">LinkPay demo ledger:</strong> sales below are internal application activity, not real-money settlement.
+        Stellar payments are a separate Testnet demonstration in XLM. Shareable checkout links, merchant QR checkout and backend fee quotes are planned.
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4">
-        <Stat label="Total sales" value={`${Number(totalSales).toLocaleString()} ${w?.currency}`} />
-        <Stat label="Completed payments" value={sales.length} />
-        <Stat label="Pending requests" value={pendingReqs.length} />
-        <Stat label="Paid requests" value={paidReqs.length} />
-      </div>
+      {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><span>{error}</span><button type="button" onClick={load} className="font-semibold underline">Try again</button></div>}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-          <h3 className="text-lg font-semibold">Payment requests</h3>
-          {rqs.length === 0 ? <p className="mt-3 text-sm text-slate-500">No requests yet.</p> : (
-            <ul className="mt-3 divide-y divide-slate-100">
-              {rqs.slice(0, 8).map((r: any) => (
-                <li key={r.id} className="py-2 flex items-center justify-between text-sm">
-                  <div>
-                    <p className="font-medium">{r.reference} · {r.amount} {r.currency}</p>
-                    <p className="text-xs text-slate-500">{r.description || "No description"} · {r.status}</p>
-                  </div>
-                  <span className={r.status === "paid" ? "text-emerald-600 text-xs font-semibold" : r.status === "pending" ? "text-amber-600 text-xs font-semibold" : "text-slate-400 text-xs"}>
-                    {r.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="Completed sales" value={`${totalSales.toLocaleString()} ${currency}`} detail={`${sales.length} completed payments`} icon={<ArrowDownLeft className="h-4 w-4" />} />
+        <Metric label="Today's sales" value={`${todayTotal.toLocaleString()} ${currency}`} detail={`${todaySales.length} payments today`} icon={<BarChart3 className="h-4 w-4" />} />
+        <Metric label="Pending requests" value={String(pendingRequests.length)} detail="Awaiting payment" icon={<ArrowUpRight className="h-4 w-4" />} />
+        <Metric label="Customers" value={String(customers)} detail="Unique completed payers" icon={<Users className="h-4 w-4" />} />
+      </section>
 
-        <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-          <h3 className="text-lg font-semibold">Customers & suppliers</h3>
-          <div className="mt-3">
-            <p className="text-xs uppercase tracking-wide text-slate-400">Customers (paid you)</p>
-            {customers.length === 0 ? <p className="mt-1 text-sm text-slate-500">None yet.</p> : (
-              <div className="mt-1 flex flex-wrap gap-2">
-                {customers.map((c: string) => <span key={c} className="rounded-full bg-slate-100 px-3 py-1 text-xs">@{c}</span>)}
-              </div>
-            )}
+      <section className="grid gap-5 xl:grid-cols-[1.2fr_.8fr]">
+        <Card>
+          <div className="flex items-center justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#758078]">Transactions</p><h2 className="mt-1 text-lg font-bold text-[#202823]">Recent payments</h2></div>
+            <Link href="/transactions" className="text-sm font-bold text-[#124B38] hover:underline">View history</Link>
           </div>
-          <div className="mt-4">
-            <p className="text-xs uppercase tracking-wide text-slate-400">Supplier payments (you paid)</p>
-            {supplierPayments.length === 0 ? <p className="mt-1 text-sm text-slate-500">None yet.</p> : (
-              <ul className="mt-1 divide-y divide-slate-100">
-                {supplierPayments.slice(0, 5).map((t: any) => (
-                  <li key={t.id} className="py-1.5 text-sm flex justify-between">
-                    <span>{t.recipient_name}</span>
-                    <span className="text-slate-500">{Number(t.amount).toLocaleString()} {t.currency}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      </div>
-
-      <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-        <h3 className="text-lg font-semibold">Recent sales</h3>
-        {sales.length === 0 ? <p className="mt-3 text-sm text-slate-500">No completed sales yet.</p> : (
-          <ul className="mt-3 divide-y divide-slate-100">
-            {sales.slice(0, 10).map((t: any) => (
-              <li key={t.id} className="py-2">
-                <a href={`/transactions/${t.reference}`} className="flex items-center justify-between text-sm hover:text-[#2563eb]">
-                  <div>
-                    <p className="font-medium">{t.sender_name} <span className="text-slate-400">@{t.sender_username}</span></p>
-                    <p className="text-xs text-slate-500">{new Date(t.created_at).toLocaleString()} · {t.reference}</p>
-                  </div>
-                  <p className="font-semibold text-emerald-600">+{Number(t.amount).toLocaleString()} {t.currency}</p>
-                </a>
-              </li>
+          <div className="mt-4 divide-y divide-[#EDF1EE]">
+            {sales.slice(0, 8).map((tx) => (
+              <Link key={tx.id} href={`/transactions/${tx.reference}`} className="flex items-center gap-3 py-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#E8F3EC] text-[#1D7654]"><ArrowDownLeft className="h-4 w-4" /></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#202823]">{tx.sender_name || tx.sender_username || "Customer payment"}</span><span className="text-xs text-[#758078]">{new Date(tx.created_at).toLocaleString()} · {tx.reference}</span></span>
+                <span className="text-right"><span className="block text-sm font-bold text-[#1D7654]">+{Number(tx.amount).toLocaleString()} {tx.currency || currency}</span><Badge variant="success" className="mt-1">Completed</Badge></span>
+              </Link>
             ))}
-          </ul>
-        )}
+            {!sales.length && <p className="py-8 text-center text-sm text-[#758078]">Completed customer payments will appear here.</p>}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-center justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#758078]">Collect</p><h2 className="mt-1 text-lg font-bold text-[#202823]">Payment requests</h2></div>
+            <Link href="/requests" className="text-sm font-bold text-[#124B38] hover:underline">Manage</Link>
+          </div>
+          <div className="mt-4 divide-y divide-[#EDF1EE]">
+            {rqs.slice(0, 6).map((request) => (
+              <div key={request.id} className="flex items-center gap-3 py-3">
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#202823]">{request.description || request.reference}</span><span className="text-xs text-[#758078]">{request.reference}</span></span>
+                <span className="text-right"><span className="block text-sm font-bold text-[#202823]">{Number(request.amount).toLocaleString()} {request.currency || currency}</span><Badge variant={request.status === "paid" || request.status === "completed" ? "success" : request.status === "pending" ? "warn" : "neutral"} className="mt-1">{request.status}</Badge></span>
+              </div>
+            ))}
+            {!rqs.length && <p className="py-8 text-center text-sm text-[#758078]">Created requests and their statuses will appear here.</p>}
+          </div>
+        </Card>
       </section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: any }) {
+function Metric({ label, value, detail, icon }: { label: string; value: string; detail: string; icon: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
-      <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
-    </div>
+    <Card className="p-4 sm:p-5">
+      <div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#758078]">{label}</p><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#E8F3EC] text-[#124B38]">{icon}</span></div>
+      <p className="mt-4 text-xl font-bold tracking-tight text-[#202823]">{value}</p>
+      <p className="mt-1 text-xs text-[#758078]">{detail}</p>
+    </Card>
   );
 }

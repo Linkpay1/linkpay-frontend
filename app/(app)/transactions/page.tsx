@@ -61,7 +61,7 @@ export default function HistoryPage() {
         </div>
       </div>
       <input
-        className="w-full rounded-lg border border-border-strong px-4 py-2.5 outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
+        className="w-full rounded-lg border border-border-strong px-4 py-2.5 outline-none focus:border-info focus:ring-2 focus:ring-info-soft"
         placeholder="Search by reference, name or status..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -77,7 +77,7 @@ export default function HistoryPage() {
           return (
             <a key={t.id} href={`/transactions/${t.reference}`} className="block rounded-2xl border border-border bg-white p-4 shadow-sm">
               <div className="flex items-center justify-between">
-                <p className="font-mono text-xs text-[#2563eb]">{t.reference}</p>
+                <p className="font-mono text-xs text-info">{t.reference}</p>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                   t.status === "completed" ? "bg-emerald-100 text-emerald-700" :
                   t.status === "pending" ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
@@ -111,7 +111,7 @@ export default function HistoryPage() {
                 const incoming = t.recipient_username === me;
                 return (
                   <tr key={t.id} className="hover:bg-surface-2">
-                    <td className="px-4 py-3 font-mono text-xs"><a href={`/transactions/${t.reference}`} className="text-[#2563eb] hover:text-[#2563eb]">{t.reference}</a></td>
+                    <td className="px-4 py-3 font-mono text-xs"><a href={`/transactions/${t.reference}`} className="text-info hover:text-info">{t.reference}</a></td>
                     <td className="px-4 py-3">{incoming ? t.sender_name : t.recipient_name}</td>
                     <td className="px-4 py-3 text-slate-500">{t.transaction_type.replace("_", " ")}</td>
                     <td className={`px-4 py-3 text-right font-semibold tabular-nums ${incoming ? "text-emerald-600" : "text-charcoal-800"}`}>

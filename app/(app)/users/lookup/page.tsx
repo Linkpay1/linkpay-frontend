@@ -52,7 +52,7 @@ export default function UsersLookupPage() {
               type="text"
               autoComplete="off"
               placeholder="Search username or name…"
-              className="w-full rounded-lg border border-border-strong px-4 py-3 pl-10 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
+              className="w-full rounded-lg border border-border-strong px-4 py-3 pl-10 outline-none transition-all focus:border-info focus:ring-2 focus:ring-info-soft"
               value={query}
               onChange={(e) => { setQuery(e.target.value); doLookup(e.target.value); }}
             />

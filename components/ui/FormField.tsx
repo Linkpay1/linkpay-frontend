@@ -50,7 +50,7 @@ export function PasswordInput({
       <input
         type={showPassword ? "text" : "password"}
         className={cn(
-          "w-full rounded-lg border border-border-strong px-4 py-3 pr-12 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]",
+          "w-full rounded-lg border border-border-strong px-4 py-3 pr-12 outline-none transition-all focus:border-info focus:ring-2 focus:ring-info-soft",
           className
         )}
         value={value}
@@ -59,7 +59,7 @@ export function PasswordInput({
       <button
         type="button"
         onClick={() => setShowPassword((v: boolean) => !v)}
-        className="absolute inset-y-0 right-3 my-auto h-8 rounded-lg px-2 text-xs font-medium text-slate-500 transition hover:text-[#2563eb]"
+        className="absolute inset-y-0 right-3 my-auto h-8 rounded-lg px-2 text-xs font-medium text-slate-500 transition hover:text-info"
         aria-label={showPassword ? "Hide password" : "Show password"}
       >
         {showPassword ? "Hide" : "Show"}

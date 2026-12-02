@@ -4,8 +4,8 @@ import "./globals.css";
 import Nav from "@/components/navigation/Nav";
 
 export const metadata: Metadata = {
-  title: "LinkPay – Connected wallet network",
-  description: "A connected wallet network for people and businesses.",
+  title: "LinkPay – Pay without limits",
+  description: "An interconnected digital payment ecosystem for people and businesses.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
