@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, Save } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { wallet } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 
 export default function MerchantSettingsPage() {
   const [profile, setProfile] = useState({ name: "", description: "", email: "", phone: "" });
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     wallet.overview().then((w) => setProfile({
@@ -16,12 +15,8 @@ export default function MerchantSettingsPage() {
       description: w.description || "",
       email: w.email || "",
       phone: w.phone || "",
-    })).catch(() => {});
+    })).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Unable to load business information."));
   }, []);
-
-  function update(field: keyof typeof profile, value: string) {
-    setProfile((current) => ({ ...current, [field]: value }));
-  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -29,29 +24,29 @@ export default function MerchantSettingsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1D7654]">Merchant account</p>
         <h1 className="mt-1 text-2xl font-bold text-[#202823] sm:text-3xl">Business settings</h1>
       </div>
+      {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <Card>
-        <form onSubmit={(event) => { event.preventDefault(); setNotice("Changes are kept as a local preview only. A business profile update endpoint is required."); }} className="space-y-5">
+        <div className="space-y-5">
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-[#E8F3EC] text-[#124B38]"><Building2 className="h-7 w-7" /></div>
-          <Field label="Business name" value={profile.name} onChange={(v) => update("name", v)} />
-          <Field label="Business description" value={profile.description} onChange={(v) => update("description", v)} textarea />
+          <Field label="Business name" value={profile.name} />
+          <Field label="Business description" value={profile.description} textarea />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Contact email" type="email" value={profile.email} onChange={(v) => update("email", v)} />
-            <Field label="Contact phone" type="tel" value={profile.phone} onChange={(v) => update("phone", v)} />
+            <Field label="Contact email" type="email" value={profile.email} />
+            <Field label="Contact phone" type="tel" value={profile.phone} />
           </div>
-          {notice && <p role="status" className="rounded-xl bg-[#F5F7F5] px-4 py-3 text-sm text-[#758078]">{notice}</p>}
-          <Button type="submit" variant="primary"><Save className="h-4 w-4" />Save preview</Button>
-        </form>
+          <p className="rounded-xl bg-[#F5F7F5] px-4 py-3 text-sm leading-5 text-[#758078]">Business profile editing, logos and payment destination details need a dedicated backend update endpoint. This page currently displays available account information only.</p>
+        </div>
       </Card>
     </div>
   );
 }
 
-function Field({ label, value, onChange, type = "text", textarea = false }: { label: string; value: string; onChange: (value: string) => void; type?: string; textarea?: boolean }) {
+function Field({ label, value, type = "text", textarea = false }: { label: string; value: string; type?: string; textarea?: boolean }) {
   const classes = "mt-2 w-full rounded-xl border border-[#C7D5CB] px-4 text-sm outline-none transition focus:border-[#1D7654] focus:ring-3 focus:ring-[#E8F3EC]";
   return (
     <label className="block text-sm font-semibold text-[#202823]">
       {label}
-      {textarea ? <textarea value={value} onChange={(event) => onChange(event.target.value)} className={`${classes} min-h-24 py-3`} /> : <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className={`${classes} h-12`} />}
+      {textarea ? <textarea value={value} readOnly className={`${classes} min-h-24 bg-[#F5F7F5] py-3 text-[#758078]`} /> : <input type={type} value={value} readOnly className={`${classes} h-12 bg-[#F5F7F5] text-[#758078]`} />}
     </label>
   );
 }

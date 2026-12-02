@@ -8,33 +8,62 @@ import { wallet, transactions } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 
+type WalletOverview = {
+  username?: string;
+  public_id?: string;
+  display_name?: string;
+};
+
+type WalletTransaction = {
+  id: string | number;
+  reference: string;
+  recipient_username?: string;
+  sender_name?: string;
+  sender_username?: string;
+  amount: number | string;
+  currency?: string;
+  status: string;
+  created_at: string;
+};
+
 export default function ReceivePage() {
-  const [walletData, setWalletData] = useState<any>(null);
-  const [items, setItems] = useState<any[]>([]);
+  const [walletData, setWalletData] = useState<WalletOverview | null>(null);
+  const [items, setItems] = useState<WalletTransaction[]>([]);
   const [copied, setCopied] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     Promise.all([wallet.overview(), transactions.list()])
-      .then(([w, txs]) => { setWalletData(w); setItems(txs || []); })
-      .catch(() => {});
+      .then(([w, txs]) => { setWalletData(w); setItems(Array.isArray(txs) ? txs : []); })
+      .catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load receive details."));
   }, []);
 
   const username = walletData?.username || "";
   const publicId = walletData?.public_id || "";
-  const paymentValue = publicId ? `linkpay:${publicId}` : username ? `linkpay:${username}` : "";
+  const paymentValue = publicId || username;
   const me = typeof window !== "undefined" ? localStorage.getItem("me_username") : username;
   const incoming = items.filter((tx) => tx.recipient_username === (me || username));
 
   async function copy(value: string, key: string) {
-    await navigator.clipboard?.writeText(value);
-    setCopied(key);
-    window.setTimeout(() => setCopied(""), 1600);
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard access is unavailable in this browser.");
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      window.setTimeout(() => setCopied(""), 1600);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to copy the account detail.");
+    }
   }
 
   async function share() {
     const text = `Pay ${walletData?.display_name || username} on LinkPay${username ? ` (@${username})` : ""}${publicId ? ` · ${publicId}` : ""}`;
-    if (navigator.share) await navigator.share({ title: "My LinkPay details", text });
-    else await copy(text, "share");
+    try {
+      if (navigator.share) await navigator.share({ title: "My LinkPay details", text });
+      else await copy(text, "share");
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === "AbortError") return;
+      setError(cause instanceof Error ? cause.message : "Unable to share these account details.");
+    }
   }
 
   return (
@@ -44,15 +73,17 @@ export default function ReceivePage() {
         <h1 className="mt-1 text-2xl font-bold text-[#202823] sm:text-3xl">Receive money</h1>
         <p className="mt-2 text-sm text-[#758078]">Share your account details or create a request for a specific amount.</p>
       </div>
+      {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[.8fr_1.2fr]">
         <Card variant="elevated" className="flex flex-col items-center p-6 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#758078]">Payment QR</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#758078]">LinkPay ID QR</p>
           <div className="mt-4 rounded-2xl border border-[#DDE6DF] bg-white p-4 shadow-sm">
             {paymentValue ? <QRCodeSVG value={paymentValue} size={176} fgColor="#124B38" level="M" /> : <div className="grid h-44 w-44 place-items-center text-xs text-[#758078]">Wallet details unavailable</div>}
           </div>
           <p className="mt-4 text-sm font-bold text-[#202823]">{walletData?.display_name || username || "LinkPay account"}</p>
           {username && <p className="mt-1 text-xs text-[#758078]">@{username}</p>}
+          <p className="mt-3 max-w-xs text-xs leading-5 text-[#758078]">This QR encodes your LinkPay ID for identification. Scannable merchant checkout links and QR payments are planned, not active yet.</p>
         </Card>
 
         <Card variant="elevated" className="p-5 sm:p-6">

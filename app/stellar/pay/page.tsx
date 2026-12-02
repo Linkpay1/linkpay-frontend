@@ -188,7 +188,29 @@ function Step({ number, title, active, done }: { number: string; title: string; 
 }
 
 function ReviewState({ mode, wallet, recipient, amount, memo, pending, onBack, onConfirm }: { mode: Mode; wallet: ConnectedWallet | null; recipient: StellarParticipant | null; amount: string; memo: string; pending: boolean; onBack: () => void; onConfirm: () => void }) {
-  return <section className="mx-auto max-w-2xl rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8"><div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.16em] text-info">{mode === "merchant" ? "Merchant checkout" : "Participant payment"}</p><h2 className="mt-3 text-2xl font-bold text-charcoal-900">Review before signing</h2><p className="mt-2 text-sm text-slate-500">Freighter will open next so you can approve this Testnet transaction.</p></div><div className="mt-7 divide-y divide-slate-100 rounded-2xl border border-border bg-surface-2 px-4"><ReviewRow label="From" value={wallet?.address || "Not connected"} mono /><ReviewRow label="To" value={`${recipient?.name || "Unknown"} · ${recipient?.linkpay_id || ""}`} /><ReviewRow label="Amount" value={`${amount} XLM`} strong /><ReviewRow label="Asset / network" value="XLM · Stellar Testnet" /><ReviewRow label="Memo" value={memo || "LinkPay payment"} /></div><div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row"><button type="button" onClick={onBack} disabled={pending} className="min-h-11 flex-1 rounded-xl border border-border-strong px-4 py-3 text-sm font-bold text-charcoal-700 hover:bg-surface-2 disabled:opacity-50">Back</button><button type="button" onClick={onConfirm} disabled={pending} className="min-h-11 flex-1 rounded-xl bg-charcoal-800 px-4 py-3 text-sm font-bold text-white hover:bg-charcoal-700 disabled:cursor-wait disabled:opacity-60">{pending ? "Waiting for Testnet confirmation…" : "Confirm & sign in Freighter"}</button></div><p className="mt-4 text-center text-xs text-slate-400">Private keys stay inside your wallet. LinkPay only receives the signed transaction for submission.</p></section>;
+  return (
+    <section className="mx-auto max-w-2xl rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8">
+      <div className="text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-info">{mode === "merchant" ? "Merchant checkout · Testnet demo" : "Participant payment · Testnet demo"}</p>
+        <h2 className="mt-3 text-2xl font-bold text-charcoal-900">Review before signing</h2>
+        <p className="mt-2 text-sm text-slate-500">Freighter will open next so you can approve this Stellar Testnet transaction. This is not real-money processing.</p>
+      </div>
+      <div className="mt-7 divide-y divide-slate-100 rounded-2xl border border-border bg-surface-2 px-4">
+        <ReviewRow label="From" value={wallet?.address || "Not connected"} mono />
+        <ReviewRow label="To" value={`${recipient?.name || "Unknown"} · ${recipient?.linkpay_id || ""}`} />
+        <ReviewRow label="Recipient receives" value={`${amount} XLM`} strong />
+        <ReviewRow label="Network fee" value="Not provided by the current Testnet submission response" />
+        <ReviewRow label="Total debit" value="Unavailable until the network fee is known" strong />
+        <ReviewRow label="Asset / network" value="XLM · Stellar Testnet" />
+        <ReviewRow label="Memo" value={memo || "LinkPay payment"} />
+      </div>
+      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+        <button type="button" onClick={onBack} disabled={pending} className="min-h-11 flex-1 rounded-xl border border-border-strong px-4 py-3 text-sm font-bold text-charcoal-700 hover:bg-surface-2 disabled:opacity-50">Back</button>
+        <button type="button" onClick={onConfirm} disabled={pending} className="min-h-11 flex-1 rounded-xl bg-charcoal-800 px-4 py-3 text-sm font-bold text-white hover:bg-charcoal-700 disabled:cursor-wait disabled:opacity-60">{pending ? "Waiting for Testnet confirmation…" : "Confirm & sign in Freighter"}</button>
+      </div>
+      <p className="mt-4 text-center text-xs text-slate-400">Private keys stay inside your wallet. LinkPay only receives the signed transaction for submission.</p>
+    </section>
+  );
 }
 
 function ReviewRow({ label, value, mono, strong }: { label: string; value: string; mono?: boolean; strong?: boolean }) {
@@ -196,5 +218,30 @@ function ReviewRow({ label, value, mono, strong }: { label: string; value: strin
 }
 
 function SuccessState({ submission, recipient, amount, onReset }: { submission: SubmittedPayment; recipient: StellarParticipant | null; amount: string; onReset: () => void }) {
-  return <section className="mx-auto max-w-2xl rounded-2xl border border-success/25 bg-white p-6 text-center shadow-sm sm:p-8"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-2xl text-success">✓</span><p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-success">Payment confirmed</p><h2 className="mt-2 text-2xl font-bold text-charcoal-900">Testnet payment submitted</h2><p className="mt-2 text-sm text-slate-500">{amount} XLM sent to {recipient?.name || "the selected participant"}.</p><div className="mt-6 rounded-2xl bg-surface-2 p-4 text-left"><div className="flex items-center justify-between gap-4"><span className="text-xs text-slate-500">Transaction hash</span><span className="max-w-[65%] break-all text-right font-mono text-xs font-semibold text-charcoal-800">{submission.hash}</span></div>{submission.ledger && <div className="mt-3 flex items-center justify-between text-xs"><span className="text-slate-500">Ledger</span><span className="font-bold text-charcoal-800">{submission.ledger}</span></div>}</div><div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center"><a href={submission.explorerUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-charcoal-800 px-4 py-3 text-sm font-bold text-white hover:bg-charcoal-700">Open Stellar Expert ↗</a><Link href="/stellar" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border-strong px-4 py-3 text-sm font-bold text-charcoal-700 hover:bg-surface-2">View transaction list</Link><button type="button" onClick={onReset} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border-strong px-4 py-3 text-sm font-bold text-charcoal-700 hover:bg-surface-2">Make another payment</button></div></section>;
+  const feeInXlm = submission.feeCharged == null ? null : Number(submission.feeCharged) / 10_000_000;
+  const fee = feeInXlm !== null && Number.isFinite(feeInXlm) ? feeInXlm : null;
+  const totalDebit = fee === null ? null : Number(amount) + fee;
+
+  return (
+    <section className="mx-auto max-w-2xl rounded-2xl border border-success/25 bg-white p-6 text-center shadow-sm sm:p-8">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-2xl text-success">✓</span>
+      <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-success">Stellar Testnet · Submitted</p>
+      <h2 className="mt-2 text-2xl font-bold text-charcoal-900">Testnet payment submitted</h2>
+      <p className="mt-2 text-sm text-slate-500">{amount} XLM sent to {recipient?.name || "the selected participant"}. This is a test-network transaction, not real-money processing.</p>
+      <div className="mt-6 rounded-2xl bg-surface-2 p-4 text-left">
+        <div className="flex items-center justify-between gap-4"><span className="text-xs text-slate-500">Recipient amount</span><span className="text-right text-xs font-semibold text-charcoal-800">{amount} XLM</span></div>
+        <div className="mt-3 flex items-center justify-between gap-4"><span className="text-xs text-slate-500">Network fee</span><span className="text-right text-xs font-semibold text-charcoal-800">{fee === null ? "Not returned by Testnet response" : `${fee.toFixed(7)} XLM`}</span></div>
+        <div className="mt-3 flex items-center justify-between gap-4"><span className="text-xs text-slate-500">Total debit</span><span className="text-right text-xs font-semibold text-charcoal-800">{totalDebit === null ? "Unavailable (fee not returned)" : `${totalDebit.toFixed(7)} XLM`}</span></div>
+        <div className="mt-4 border-t border-border pt-3">
+          <div className="flex items-center justify-between gap-4"><span className="text-xs text-slate-500">Transaction hash</span><span className="max-w-[65%] break-all text-right font-mono text-xs font-semibold text-charcoal-800">{submission.hash}</span></div>
+          {submission.ledger && <div className="mt-3 flex items-center justify-between text-xs"><span className="text-slate-500">Ledger</span><span className="font-bold text-charcoal-800">{submission.ledger}</span></div>}
+        </div>
+      </div>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <a href={submission.explorerUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-charcoal-800 px-4 py-3 text-sm font-bold text-white hover:bg-charcoal-700">Open Stellar Expert ↗</a>
+        <Link href="/stellar" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border-strong px-4 py-3 text-sm font-bold text-charcoal-700 hover:bg-surface-2">View transaction list</Link>
+        <button type="button" onClick={onReset} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border-strong px-4 py-3 text-sm font-bold text-charcoal-700 hover:bg-surface-2">Make another payment</button>
+      </div>
+    </section>
+  );
 }

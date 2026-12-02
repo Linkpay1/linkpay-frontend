@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { clearTokens } from "@/lib/api";
@@ -16,9 +15,6 @@ import {
   Settings,
   BarChart3,
   Store,
-  LogOut,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 
 export type NavigationItem = { href: string; label: string; icon: string };
@@ -67,16 +63,10 @@ function Icon({ name, className = "h-5 w-5" }: { name: string; className?: strin
   }
 }
 
-export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+export default function Sidebar({ onNavigate, accountType: accountTypeProp }: { onNavigate?: () => void; accountType?: string }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [accountType, setAccountType] = useState("individual");
-
-  useEffect(() => {
-    const stored = localStorage.getItem("me_account_type");
-    if (stored) setAccountType(stored);
-  }, [pathname]);
-
+  const accountType = accountTypeProp || "individual";
   const items = getNavigation(accountType);
 
   function logout() {

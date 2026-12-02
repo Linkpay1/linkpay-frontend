@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { clearTokens } from "@/lib/api";
 import { Avatar } from "@/components/ui/Avatar";
-import { Bell, ChevronDown, LayoutDashboard, Send, ArrowDownToLine, ClipboardList, Store } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Send, ArrowDownToLine, ClipboardList, Store, ReceiptText } from "lucide-react";
 
 const INDIVIDUAL_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -42,11 +42,14 @@ export default function Nav() {
   const isHome = pathname === "/";
 
   useEffect(() => {
-    // Auth state comes from browser storage and is only available after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAuthed(!!localStorage.getItem("access_token"));
-    setUserName(localStorage.getItem("me_username") || "");
-    setAccountType(localStorage.getItem("me_account_type") || "individual");
+    const syncProfile = () => {
+      setAuthed(!!localStorage.getItem("access_token"));
+      setUserName(localStorage.getItem("me_username") || "");
+      setAccountType(localStorage.getItem("me_account_type") || "individual");
+    };
+    syncProfile();
+    window.addEventListener("linkpay:profile-updated", syncProfile);
+    return () => window.removeEventListener("linkpay:profile-updated", syncProfile);
   }, [pathname]);
 
   function logout() {
@@ -80,10 +83,9 @@ export default function Nav() {
             ))}
             {authed ? (
               <>
-                <button type="button" className="relative grid h-10 w-10 place-items-center rounded-full border border-border bg-white text-charcoal-600 transition hover:border-[#1D7654] hover:text-[#124B38]" aria-label="Notifications">
-                  <Bell className="h-4 w-4" />
-                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-[#D4AF62]" />
-                </button>
+                <Link href="/transactions" className="grid h-10 w-10 place-items-center rounded-full border border-border bg-white text-charcoal-600 transition hover:border-[#1D7654] hover:text-[#124B38]" aria-label="View payment activity" title="Payment activity">
+                  <ReceiptText className="h-4 w-4" />
+                </Link>
                 <button
                   onClick={() => setProfileOpen((v) => !v)}
                   className="relative flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-charcoal-700 transition-all hover:bg-[#E8F3EC] hover:border-[#1D7654]"
@@ -164,7 +166,7 @@ export default function Nav() {
                   </div>
                 </div>
                 <div className="border-t border-border mt-2"></div>
-                <Link href="/settings" onClick={() => setProfileOpen(false)} className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-charcoal-700 transition-all hover:bg-surface-2 hover:text-charcoal-900">
+                <Link href={["merchant","freelancer","service_provider","supplier"].includes(accountType) ? "/merchant/settings" : "/settings"} onClick={() => setProfileOpen(false)} className="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-charcoal-700 transition-all hover:bg-surface-2 hover:text-charcoal-900">
                   <ChevronDown className="h-4 w-4" />
                   Profile settings
                 </Link>

@@ -46,6 +46,7 @@ export default function RegisterPage() {
       const response = await auth.register({ username: form.username.trim(), email: form.email.trim(), phone: form.phone.trim(), password: form.password, account_type: form.account_type, business_name: form.business_name.trim() });
       setTokens(response.access, response.refresh);
       if (response.user?.username) localStorage.setItem("me_username", response.user.username);
+      localStorage.setItem("me_account_type", form.account_type);
       router.push("/dashboard");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Registration failed. Please try again.");

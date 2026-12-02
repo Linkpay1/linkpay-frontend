@@ -110,6 +110,7 @@ export const transactions = {
 
 export const requests = {
   list: () => api("/api/payment-requests/"),
+  byRef: (ref: string) => api(`/api/payment-requests/${ref}/`),
   create: (payload: any) => api("/api/payment-requests/", { method: "POST", body: JSON.stringify(payload) }),
   pay: (ref: string) => api(`/api/payment-requests/${ref}/pay/`, { method: "POST", body: JSON.stringify({}) }),
 };

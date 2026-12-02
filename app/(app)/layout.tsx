@@ -6,10 +6,16 @@ import Sidebar from "@/components/navigation/Sidebar";
 import { wallet } from "@/lib/api";
 import { Menu } from "lucide-react";
 
+type AppWalletProfile = {
+  username?: string;
+  account_type?: string;
+};
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountType, setAccountType] = useState("individual");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -17,12 +23,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
+    // Reveal the protected app only after confirming the browser session.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
     wallet
       .overview()
-      .then((w: any) => {
+      .then((w: AppWalletProfile) => {
         if (w?.username) localStorage.setItem("me_username", w.username);
-        if (w?.account_type) localStorage.setItem("me_account_type", w.account_type);
+        if (w?.account_type) {
+          localStorage.setItem("me_account_type", w.account_type);
+          setAccountType(w.account_type);
+          window.dispatchEvent(new Event("linkpay:profile-updated"));
+        }
       })
       .catch(() => {});
   }, [router]);
@@ -44,7 +56,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="-mx-4 -mt-8 -mb-24 grid min-h-[calc(100vh-65px)] md:-mx-6 md:-mt-8 md:grid-cols-[252px_minmax(0,1fr)] md:-mb-8">
       <div className="hidden border-r border-[#DDE6DF] bg-[#FBFCFB] px-3 py-5 md:block">
-        <Sidebar />
+        <Sidebar accountType={accountType} />
       </div>
 
       <main className="min-w-0 px-4 pb-24 pt-5 md:px-7 md:pb-8 md:pt-7 lg:px-9">
@@ -79,7 +91,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 ✕
               </button>
             </div>
-            <Sidebar onNavigate={() => setMobileOpen(false)} />
+            <Sidebar accountType={accountType} onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
       )}

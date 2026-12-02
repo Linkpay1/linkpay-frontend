@@ -28,6 +28,7 @@ export default function LoginPage() {
       const response = await auth.login({ email: email.trim(), password });
       setTokens(response.access, response.refresh);
       if (response.user?.username) localStorage.setItem("me_username", response.user.username);
+      if (response.user?.account_type) localStorage.setItem("me_account_type", response.user.account_type);
       router.push("/dashboard");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Login failed. Please try again.");

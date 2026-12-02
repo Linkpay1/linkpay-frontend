@@ -9,6 +9,27 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
+type Participant = {
+  id: string | number;
+  username: string;
+  display_name?: string;
+  account_type?: string;
+  linkpay_id?: string;
+};
+
+type WalletSummary = {
+  username?: string;
+  display_name?: string;
+  currency?: string;
+};
+
+type TransferResponse = {
+  reference?: string;
+  amount?: string | number;
+  currency?: string;
+  status?: string;
+};
+
 export default function SendPage() {
   return <Suspense fallback={<p className="py-8 text-center text-sm text-[#758078]">Loading transfer…</p>}><SendForm /></Suspense>;
 }
@@ -17,34 +38,45 @@ function SendForm() {
   const router = useRouter();
   const params = useSearchParams();
   const [step, setStep] = useState(1);
-  const [query, setQuery] = useState("");
-  const [recipient, setRecipient] = useState<any>(null);
-  const [results, setResults] = useState<any[]>([]);
+  const [query, setQuery] = useState(() => params.get("to") || "");
+  const [recipient, setRecipient] = useState<Participant | null>(null);
+  const [results, setResults] = useState<Participant[]>([]);
+  const [lookupError, setLookupError] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
-  const [sender, setSender] = useState<any>(null);
+  const [sender, setSender] = useState<WalletSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<TransferResponse | null>(null);
+  const [receiptReceivedAt, setReceiptReceivedAt] = useState("");
 
   useEffect(() => {
-    const to = params.get("to");
-    if (to) setQuery(to);
-    wallet.overview().then(setSender).catch(() => {});
-  }, [params]);
+    wallet.overview()
+      .then(setSender)
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Unable to load your wallet details."));
+  }, []);
 
   useEffect(() => {
-    if (query.trim().length < 2) { setResults([]); return; }
+    if (query.trim().length < 2 || recipient?.username === query.trim()) return;
+    let active = true;
     const timer = window.setTimeout(async () => {
-      try { const response = await users.lookup(query.trim()); setResults(response.results || response || []); }
-      catch { setResults([]); }
+      try {
+        const response = await users.lookup(query.trim());
+        if (active) setResults(Array.isArray(response.results) ? response.results : Array.isArray(response) ? response : []);
+      } catch (cause: unknown) {
+        if (active) {
+          setResults([]);
+          setLookupError(cause instanceof Error ? cause.message : "Recipient search is unavailable.");
+        }
+      }
     }, 300);
-    return () => window.clearTimeout(timer);
-  }, [query]);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [query, recipient]);
 
-  function selectRecipient(person: any) {
+  function selectRecipient(person: Participant) {
     setRecipient(person);
     setQuery(person.username);
+    setResults([]);
   }
 
   async function submit() {
@@ -58,9 +90,10 @@ function SendForm() {
         description,
       });
       setResult(response);
+      setReceiptReceivedAt(new Date().toISOString());
       setStep(5);
-    } catch (e: any) {
-      setError(e.message || "The transfer could not be completed.");
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : "The transfer could not be completed.");
     } finally {
       setLoading(false);
     }
@@ -97,15 +130,15 @@ function SendForm() {
           <p className="mt-1 text-sm text-[#758078]">Search by LinkPay ID, username or registered phone number.</p>
           <label className="relative mt-5 block">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758078]" />
-            <input value={query} onChange={(event) => { setQuery(event.target.value); setRecipient(null); }} placeholder="Search participant" className="h-12 w-full rounded-xl border border-[#C7D5CB] pl-11 pr-4 text-sm outline-none focus:border-[#1D7654] focus:ring-3 focus:ring-[#E8F3EC]" />
+            <input value={query} onChange={(event) => { setQuery(event.target.value); setRecipient(null); setResults([]); setLookupError(""); }} placeholder="Search participant" className="h-12 w-full rounded-xl border border-[#C7D5CB] pl-11 pr-4 text-sm outline-none focus:border-[#1D7654] focus:ring-3 focus:ring-[#E8F3EC]" />
           </label>
-          {results.length > 0 && (
+            {lookupError && <p role="alert" className="mt-2 text-sm text-red-700">{lookupError}</p>}
+          {results.length > 0 && !recipient && (
             <div className="mt-3 divide-y divide-[#EDF1EE] rounded-xl border border-[#DDE6DF]">
               {results.map((person) => (
                 <button type="button" key={person.id || person.username} onClick={() => selectRecipient(person)} className="flex w-full items-center gap-3 p-3 text-left transition hover:bg-[#F5F7F5]">
                   <Avatar name={person.display_name || person.username} size="md" />
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-[#202823]">{person.display_name || person.username}</span><span className="block truncate text-xs text-[#758078]">@{person.username} · {person.account_type || "Participant"}</span></span>
-                  {recipient?.username === person.username && <Check className="h-4 w-4 text-[#1D7654]" />}
                 </button>
               ))}
             </div>
@@ -128,7 +161,7 @@ function SendForm() {
           <label className="mt-4 block text-sm font-semibold text-[#202823]">Description <span className="font-normal text-[#758078]">(optional)</span>
             <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What is this payment for?" maxLength={120} className="mt-2 h-12 w-full rounded-xl border border-[#C7D5CB] px-4 font-normal outline-none focus:border-[#1D7654] focus:ring-3 focus:ring-[#E8F3EC]" />
           </label>
-          <p className="mt-3 text-xs text-[#758078]">Fees are only shown when provided by the backend transfer response or pricing endpoint.</p>
+          <p className="mt-3 text-xs leading-5 text-[#758078]">The transfer API does not provide a pre-submit fee quote. Fee, total debit and exact recipient amount cannot be confirmed here yet; LinkPay will not estimate them on the frontend.</p>
           <div className="mt-5 flex gap-3"><Button type="button" variant="secondary" onClick={() => setStep(1)}>Back</Button><Button type="button" variant="primary" className="flex-1" disabled={numericAmount <= 0} onClick={() => setStep(3)}>Review payment</Button></div>
         </Card>
       )}
@@ -140,8 +173,9 @@ function SendForm() {
             <Review label="Sender" value={sender?.display_name || sender?.username || "Your wallet"} />
             <Review label="Recipient" value={`${recipient?.display_name || recipient?.username} (@${recipient?.username})`} />
             <Review label="Transfer amount" value={`${numericAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${sender?.currency || "KES"}`} />
-            <Review label="Fee" value="Provided by backend" />
-            <Review label="Total to debit" value="Calculated after backend quote" strong />
+            <Review label="Fee" value="Not quoted before submit" />
+            <Review label="Recipient amount" value="Confirmed in backend response" />
+            <Review label="Total to debit" value="Not quoted before submit" strong />
           </div>
           {description && <p className="mt-4 rounded-xl bg-[#F5F7F5] px-4 py-3 text-sm text-[#758078]">{description}</p>}
           <div className="mt-5 flex gap-3"><Button type="button" variant="secondary" onClick={() => setStep(2)}>Back</Button><Button type="button" variant="primary" className="flex-1" onClick={() => setStep(4)}>Continue</Button></div>
@@ -170,7 +204,8 @@ function SendForm() {
             <Review label="Sender" value={sender?.display_name || sender?.username || "Wallet"} />
             <Review label="Recipient" value={recipient?.display_name || recipient?.username || "Participant"} />
             <Review label="Amount" value={`${result.amount || amount} ${result.currency || sender?.currency || "KES"}`} strong />
-            <Review label="Fee" value={result.fee != null ? `${result.fee} ${result.currency || "KES"}` : "Not provided"} />
+            <Review label="Fee" value="Not returned by the transfer API" />
+            <Review label="Receipt received" value={new Date(receiptReceivedAt).toLocaleString()} />
             <Review label="Status" value={result.status || "Submitted"} />
           </div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
