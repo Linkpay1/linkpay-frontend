@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { requests, getToken } from "@/lib/api";
@@ -37,7 +38,7 @@ const DEMO_REQUEST: PaymentRequest = {
   status: "pending",
 };
 
-export default function MerchantPaymentPage() {
+function MerchantPaymentInner() {
   const params = useSearchParams();
   const reference = params?.get("ref") || DEMO_REFERENCE;
 
@@ -189,5 +190,13 @@ export default function MerchantPaymentPage() {
         <Link href="/stellar"><Button variant="secondary">Stellar demo</Button></Link>
       </div>
     </div>
+  );
+}
+
+export default function MerchantPaymentPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-500">Loading merchant payment…</p>}>
+      <MerchantPaymentInner />
+    </Suspense>
   );
 }
