@@ -75,7 +75,7 @@ export default function RequestsPage() {
                   type="number"
                   step="0.01"
                   min="0"
-                  className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
+                  className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-info focus:ring-2 focus:ring-info-soft"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   required
@@ -84,7 +84,7 @@ export default function RequestsPage() {
               <div>
                 <label className="text-sm font-medium text-slate-700 block mb-1">Description</label>
                 <input
-                  className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
+                  className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-info focus:ring-2 focus:ring-info-soft"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Web design deposit"
@@ -94,7 +94,7 @@ export default function RequestsPage() {
             <div>
               <label className="text-sm font-medium text-slate-700 block mb-1">Customer username (optional)</label>
               <input
-                className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
+                className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-info focus:ring-2 focus:ring-info-soft"
                 value={customer}
                 onChange={(e) => setCustomer(e.target.value)}
                 placeholder="@johndoe"

@@ -32,7 +32,7 @@ export default function TransactionDetailPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <button onClick={() => router.back()} className="text-sm font-semibold text-[#2563eb] hover:underline">← Back</button>
+      <button onClick={() => router.back()} className="text-sm font-semibold text-info hover:underline">← Back</button>
       <div className="rounded-2xl border border-border bg-white p-6 shadow-sm">
         <div className="flex items-start justify-between">
           <div>

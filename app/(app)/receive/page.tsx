@@ -1,120 +1,98 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { wallet, requests, transactions } from "@/lib/api";
+import { Copy, Share2, Check } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { wallet, transactions } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { Avatar } from "@/components/ui/Avatar";
+import { Badge } from "@/components/ui/Badge";
 
 export default function ReceivePage() {
-  const router = useRouter();
-  const [w, setW] = useState<any>(null);
-  const [incoming, setIncoming] = useState<any[]>([]);
-  const [copied, setCopied] = useState(false);
-  const [me, setMe] = useState("");
+  const [walletData, setWalletData] = useState<any>(null);
+  const [items, setItems] = useState<any[]>([]);
+  const [copied, setCopied] = useState("");
 
   useEffect(() => {
-    if (!localStorage.getItem("access_token")) { router.push("/login"); return; }
-    (async () => {
-      try {
-        const [wd, txs, rqs] = await Promise.all([wallet.overview(), transactions.list(), requests.list()]);
-        setW(wd);
-        const username = wd?.username || localStorage.getItem("me_username") || "";
-        setMe(username);
-        if (wd?.username) localStorage.setItem("me_username", wd.username);
-        setIncoming((txs || []).filter((t: any) => t.recipient_username === username));
-      } catch {}
-    })();
-  }, [router]);
+    Promise.all([wallet.overview(), transactions.list()])
+      .then(([w, txs]) => { setWalletData(w); setItems(txs || []); })
+      .catch(() => {});
+  }, []);
 
-  async function copy(text: string) {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+  const username = walletData?.username || "";
+  const publicId = walletData?.public_id || "";
+  const paymentValue = publicId ? `linkpay:${publicId}` : username ? `linkpay:${username}` : "";
+  const me = typeof window !== "undefined" ? localStorage.getItem("me_username") : username;
+  const incoming = items.filter((tx) => tx.recipient_username === (me || username));
+
+  async function copy(value: string, key: string) {
+    await navigator.clipboard?.writeText(value);
+    setCopied(key);
+    window.setTimeout(() => setCopied(""), 1600);
+  }
+
+  async function share() {
+    const text = `Pay ${walletData?.display_name || username} on LinkPay${username ? ` (@${username})` : ""}${publicId ? ` · ${publicId}` : ""}`;
+    if (navigator.share) await navigator.share({ title: "My LinkPay details", text });
+    else await copy(text, "share");
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-charcoal-900">Receive money</h2>
-        <Link href="/dashboard" className="text-sm font-medium text-charcoal-500 hover:text-charcoal-700">← Back to dashboard</Link>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1D7654]">Receive</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#202823] sm:text-3xl">Receive money</h1>
+        <p className="mt-2 text-sm text-[#758078]">Share your account details or create a request for a specific amount.</p>
       </div>
 
-      <Card variant="tinted" className="relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-4 opacity-10">
-          <span className="text-6xl">📥</span>
-        </div>
-        <div className="relative space-y-5">
-          <p className="text-sm text-slate-500 uppercase tracking-wider font-semibold">Share these details to get paid</p>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-xl border border-border-strong bg-surface px-4 py-4">
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Username</p>
-                <p className="font-semibold text-charcoal-900">@{w?.username || me}</p>
-              </div>
-              <button
-                onClick={() => copy(w?.username || me || "")}
-                className="flex items-center gap-1 rounded-lg border border-border-strong px-3 py-2 text-sm font-medium text-[#2563eb] transition hover:bg-gold-50 hover:text-[#2563eb]"
-              >
-                {copied ? "✅ Copied" : "Copy"}
-              </button>
-            </div>
-            <div className="flex items-center justify-between rounded-xl border border-border-strong bg-surface px-4 py-4">
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Wallet ID</p>
-                <p className="font-mono text-sm font-semibold text-charcoal-900">{w?.public_id}</p>
-              </div>
-              <button
-                onClick={() => copy(w?.public_id || "")}
-                className="flex items-center gap-1 rounded-lg border border-border-strong px-3 py-2 text-sm font-medium text-[#2563eb] transition hover:bg-gold-50 hover:text-[#2563eb]"
-              >
-                {copied ? "✅ Copied" : "Copy"}
-              </button>
-            </div>
+      <div className="grid gap-5 lg:grid-cols-[.8fr_1.2fr]">
+        <Card variant="elevated" className="flex flex-col items-center p-6 text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#758078]">Payment QR</p>
+          <div className="mt-4 rounded-2xl border border-[#DDE6DF] bg-white p-4 shadow-sm">
+            {paymentValue ? <QRCodeSVG value={paymentValue} size={176} fgColor="#124B38" level="M" /> : <div className="grid h-44 w-44 place-items-center text-xs text-[#758078]">Wallet details unavailable</div>}
           </div>
-          <p className="text-xs text-slate-400 text-center">
-            Payers can find you by username or wallet ID on LinkPay. Test environment only.
-          </p>
-          <div className="flex justify-center">
-            <Button variant="ghost" size="sm" onClick={() => router.push("/requests")}>
-              Create a payment request →
-            </Button>
+          <p className="mt-4 text-sm font-bold text-[#202823]">{walletData?.display_name || username || "LinkPay account"}</p>
+          {username && <p className="mt-1 text-xs text-[#758078]">@{username}</p>}
+        </Card>
+
+        <Card variant="elevated" className="p-5 sm:p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#758078]">Account details</p>
+          <div className="mt-4 space-y-3">
+            <Detail label="Username" value={username ? `@${username}` : "Unavailable"} onCopy={() => copy(username, "username")} copied={copied === "username"} />
+            <Detail label="LinkPay ID" value={publicId || "Unavailable"} onCopy={() => copy(publicId, "publicId")} copied={copied === "publicId"} />
           </div>
-        </div>
-      </Card>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <button type="button" onClick={share} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#C7D5CB] bg-white text-sm font-bold text-[#202823] hover:border-[#1D7654] hover:bg-[#F5F7F5]"><Share2 className="h-4 w-4" />Share details</button>
+            <Link href="/requests" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#124B38] text-sm font-bold text-white hover:bg-[#1D7654]">Create payment request</Link>
+          </div>
+        </Card>
+      </div>
 
       <Card>
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-charcoal-900">Recent incoming payments</h3>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#758078]">Activity</p>
+          <h2 className="mt-1 text-lg font-bold text-[#202823]">Recent incoming payments</h2>
         </div>
-        {incoming.length === 0 ? (
-          <div className="py-10 text-center">
-            <div className="mx-auto w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 text-2xl mb-3">📭</div>
-            <p className="text-sm font-semibold text-charcoal-900">No incoming payments yet</p>
-            <p className="mt-1 text-sm text-muted">When someone pays you, it will appear here.</p>
-          </div>
-        ) : (
-          <ul className="mt-3 divide-y divide-border">
-            {incoming.slice(0, 8).map((t: any) => (
-              <li key={t.id} className="flex items-center justify-between py-3 -mx-2 px-2 rounded-md hover:bg-surface-2 transition">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-success-soft text-success text-xs font-bold">
-                    ↓
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-charcoal-900">{t.sender_name}</p>
-                    <p className="text-xs text-muted">{new Date(t.created_at).toLocaleDateString()} · {t.reference}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold text-success tabular-nums">+{Number(t.amount).toLocaleString()} {t.currency}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="mt-4 divide-y divide-[#EDF1EE]">
+          {incoming.slice(0, 8).map((tx) => (
+            <Link key={tx.id} href={`/transactions/${tx.reference}`} className="flex items-center gap-3 py-3">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-[#E8F3EC] text-sm font-bold text-[#1D7654]">↓</span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#202823]">{tx.sender_name || tx.sender_username}</span><span className="text-xs text-[#758078]">{new Date(tx.created_at).toLocaleDateString()} · {tx.reference}</span></span>
+              <span className="text-right"><span className="block text-sm font-bold text-[#1D7654]">+{Number(tx.amount).toLocaleString()} {tx.currency}</span><Badge variant={tx.status === "completed" ? "success" : "neutral"} className="mt-1">{tx.status}</Badge></span>
+            </Link>
+          ))}
+          {!incoming.length && <p className="py-10 text-center text-sm text-[#758078]">No incoming payments are available yet.</p>}
+        </div>
       </Card>
+    </div>
+  );
+}
+
+function Detail({ label, value, onCopy, copied }: { label: string; value: string; onCopy: () => void; copied: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DDE6DF] bg-[#F8FAF8] px-4 py-3">
+      <div className="min-w-0"><p className="text-xs text-[#758078]">{label}</p><p className="mt-1 truncate font-mono text-sm font-bold text-[#202823]">{value}</p></div>
+      {value !== "Unavailable" && <button type="button" onClick={onCopy} className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#DDE6DF] bg-white px-3 text-xs font-bold text-[#124B38] hover:bg-[#E8F3EC]" aria-label={`Copy ${label}`}>{copied ? <><Check className="h-3.5 w-3.5" />Copied</> : <><Copy className="h-3.5 w-3.5" />Copy</>}</button>}
     </div>
   );
 }

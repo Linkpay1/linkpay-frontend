@@ -1,221 +1,193 @@
 "use client";
+
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { transactions, users } from "@/lib/api";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, Check, Loader2, Search, Send as SendIcon } from "lucide-react";
+import { transactions, users, wallet } from "@/lib/api";
+import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Avatar } from "@/components/ui/Avatar";
-
-function LinkButton({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="rounded-xl bg-charcoal-800 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-charcoal-700 hover:shadow-lg"
-    >
-      {children}
-    </Link>
-  );
-}
 
 export default function SendPage() {
-  return (
-    <Suspense fallback={<p className="text-muted py-8 text-center">Loading…</p>}>
-      <SendForm />
-    </Suspense>
-  );
+  return <Suspense fallback={<p className="py-8 text-center text-sm text-[#758078]">Loading transfer…</p>}><SendForm /></Suspense>;
 }
 
 function SendForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const [username, setUsername] = useState("");
+  const [step, setStep] = useState(1);
+  const [query, setQuery] = useState("");
+  const [recipient, setRecipient] = useState<any>(null);
+  const [results, setResults] = useState<any[]>([]);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
-  const [lookup, setLookup] = useState<any[]>([]);
-  const [confirming, setConfirming] = useState(false);
-  const [result, setResult] = useState<any>(null);
-  const [error, setError] = useState("");
+  const [sender, setSender] = useState<any>(null);
   const [loading, setLoading] = useState(false);
-  const [showLookup, setShowLookup] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<any>(null);
 
   useEffect(() => {
     const to = params.get("to");
-    if (to) setUsername(to);
+    if (to) setQuery(to);
+    wallet.overview().then(setSender).catch(() => {});
   }, [params]);
 
-  async function doLookup(q: string) {
-    setUsername(q);
-    if (q.length < 2) { setLookup([]); setShowLookup(false); return; }
-    try {
-      const res: any = await users.lookup(q);
-      setLookup(res.results || []);
-      setShowLookup((res.results || []).length > 0);
-    } catch {}
+  useEffect(() => {
+    if (query.trim().length < 2) { setResults([]); return; }
+    const timer = window.setTimeout(async () => {
+      try { const response = await users.lookup(query.trim()); setResults(response.results || response || []); }
+      catch { setResults([]); }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  function selectRecipient(person: any) {
+    setRecipient(person);
+    setQuery(person.username);
   }
 
   async function submit() {
+    if (loading) return;
     setLoading(true);
     setError("");
     try {
-      const res = await transactions.transfer({ recipient_username: username, amount, description });
-      setResult(res);
-      setConfirming(false);
-    } catch (e: any) { setError(e.message); }
-    finally { setLoading(false); }
+      const response = await transactions.transfer({
+        recipient_username: recipient?.username,
+        amount,
+        description,
+      });
+      setResult(response);
+      setStep(5);
+    } catch (e: any) {
+      setError(e.message || "The transfer could not be completed.");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  if (result) {
-    return (
-      <div className="mx-auto max-w-lg">
-        <Card variant="tinted" className="text-center">
-          <div className="mb-4 p-4 rounded-2xl bg-gold-100 text-gold-700">✅</div>
-          <h2 className="text-2xl font-bold text-charcoal-900">Payment sent</h2>
-          <p className="mt-2 text-slate-600">Your payment has been submitted successfully.</p>
-          <div className="mt-6 rounded-xl border border-border bg-surface p-4 space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted">Reference</span>
-              <span className="font-mono font-medium text-charcoal-900">{result.reference}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted">Amount</span>
-              <span className="font-bold text-charcoal-900">{result.amount} {result.currency}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted">To</span>
-              <span className="font-medium text-charcoal-900">{result.recipient_name} (@{result.recipient_username})</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted">Status</span>
-              <span className="text-success font-medium">{result.status}</span>
-            </div>
-          </div>
-          <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-            <LinkButton href={`/transactions/${result.reference}`}>View receipt</LinkButton>
-            <button onClick={() => router.push("/dashboard")} className="rounded-xl border border-border-strong px-4 py-2.5 text-sm font-semibold text-charcoal-700 transition hover:bg-surface-2">
-              Back to dashboard
-            </button>
-          </div>
-        </Card>
-      </div>
-    );
-  }
+  const numericAmount = Number(amount || 0);
 
   return (
-    <div className="mx-auto max-w-lg space-y-5">
+    <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-charcoal-900">Send money</h2>
-        <Link href="/dashboard" className="text-sm font-medium text-charcoal-500 hover:text-charcoal-700">← Back to dashboard</Link>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1D7654]">Transfer</p>
+          <h1 className="mt-1 text-2xl font-bold text-[#202823] sm:text-3xl">Send money</h1>
+        </div>
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#758078] hover:text-[#124B38]"><ArrowLeft className="h-4 w-4" />Overview</Link>
       </div>
 
-      <Card>
-        <div className="space-y-4">
-          <div>
-            <label className="text-sm font-medium text-slate-700 block mb-1">Recipient username or name</label>
-            <input
-              type="text"
-              autoComplete="off"
-              className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
-              value={username}
-              onChange={(e) => { setUsername(e.target.value); doLookup(e.target.value); }}
-              placeholder="Search by username or name"
-            />
-            {showLookup && lookup.length > 0 && (
-              <ul className="mt-1 rounded-xl border border-border-strong bg-white shadow-lg z-10 max-h-60 overflow-y-auto">
-                {lookup.map((u: any) => (
-                  <li
-                    key={u.id}
-                    className="cursor-pointer flex items-center gap-3 px-4 py-3 hover:bg-surface-2 border-b border-border/50 last:border-0"
-                    onClick={() => { setUsername(u.username); setLookup([]); setShowLookup(false); }}
-                  >
-                    <Avatar name={u.display_name} username={u.username} size="sm" />
-                    <div>
-                      <p className="text-sm font-medium text-charcoal-900 leading-tight">{u.display_name}</p>
-                      <p className="text-xs text-slate-500">@{u.username} · {u.account_type}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium text-slate-700 block mb-1">Amount (KES)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-              />
+      {step < 5 && (
+        <div className="grid grid-cols-4 gap-2" aria-label={`Step ${step} of 4`}>
+          {[1, 2, 3, 4].map((number) => (
+            <div key={number}>
+              <div className={`h-1.5 rounded-full ${number <= step ? "bg-[#1D7654]" : "bg-[#DDE6DF]"}`} />
+              <p className={`mt-2 text-[11px] font-semibold ${number === step ? "text-[#124B38]" : "text-[#758078]"}`}>Step {number}</p>
             </div>
-            <div>
-              <label className="text-sm font-medium text-slate-700 block mb-1">Description</label>
-              <input
-                type="text"
-                className="mt-1 w-full rounded-lg border border-border-strong px-4 py-3 outline-none transition-all focus:border-[#2563eb] focus:ring-2 focus:ring-[#dbeafe]"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="What is this for?"
-              />
-            </div>
-          </div>
-          {error && (
-            <p className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger flex items-center gap-2">
-              <span>⚠</span> {error}
-            </p>
-          )}
-          <div className="mt-6">
-            {!confirming ? (
-              <Button
-                variant="accent"
-                size="lg"
-                disabled={!username || !amount}
-                className="w-full"
-                onClick={() => setConfirming(true)}
-              >
-                Review payment
-              </Button>
-            ) : (
-              <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted">To</span>
-                  <span className="font-medium text-charcoal-900">@{username}</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted">Amount</span>
-                  <span className="font-bold text-charcoal-900">{amount} KES</span>
-                </div>
-                {description && (
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted">Note</span>
-                    <span className="text-charcoal-700">{description}</span>
-                  </div>
-                )}
-                <div className="pt-3 flex gap-3">
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    disabled={loading}
-                    className="flex-1"
-                    onClick={submit}
-                  >
-                    {loading ? "Sending…" : "Confirm & send"}
-                  </Button>
-                  <button
-                    onClick={() => setConfirming(false)}
-                    className="flex-1 rounded-xl border border-border-strong px-4 py-3 text-sm font-semibold text-charcoal-700 transition hover:bg-surface-2"
-                  >
-                    Back
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          ))}
         </div>
-      </Card>
+      )}
+
+      {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+
+      {step === 1 && (
+        <Card variant="elevated" className="p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-[#202823]">Who are you paying?</h2>
+          <p className="mt-1 text-sm text-[#758078]">Search by LinkPay ID, username or registered phone number.</p>
+          <label className="relative mt-5 block">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#758078]" />
+            <input value={query} onChange={(event) => { setQuery(event.target.value); setRecipient(null); }} placeholder="Search participant" className="h-12 w-full rounded-xl border border-[#C7D5CB] pl-11 pr-4 text-sm outline-none focus:border-[#1D7654] focus:ring-3 focus:ring-[#E8F3EC]" />
+          </label>
+          {results.length > 0 && (
+            <div className="mt-3 divide-y divide-[#EDF1EE] rounded-xl border border-[#DDE6DF]">
+              {results.map((person) => (
+                <button type="button" key={person.id || person.username} onClick={() => selectRecipient(person)} className="flex w-full items-center gap-3 p-3 text-left transition hover:bg-[#F5F7F5]">
+                  <Avatar name={person.display_name || person.username} size="md" />
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-[#202823]">{person.display_name || person.username}</span><span className="block truncate text-xs text-[#758078]">@{person.username} · {person.account_type || "Participant"}</span></span>
+                  {recipient?.username === person.username && <Check className="h-4 w-4 text-[#1D7654]" />}
+                </button>
+              ))}
+            </div>
+          )}
+          <Button type="button" variant="primary" className="mt-5 w-full" disabled={!recipient} onClick={() => setStep(2)}>Continue</Button>
+        </Card>
+      )}
+
+      {step === 2 && (
+        <Card variant="elevated" className="p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-[#202823]">Transfer details</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_120px]">
+            <label className="text-sm font-semibold text-[#202823]">Amount
+              <input inputMode="decimal" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" className="mt-2 h-12 w-full rounded-xl border border-[#C7D5CB] px-4 text-lg outline-none focus:border-[#1D7654] focus:ring-3 focus:ring-[#E8F3EC]" />
+            </label>
+            <label className="text-sm font-semibold text-[#202823]">Currency
+              <input value={sender?.currency || "KES"} readOnly className="mt-2 h-12 w-full rounded-xl border border-[#DDE6DF] bg-[#F5F7F5] px-4 outline-none" />
+            </label>
+          </div>
+          <label className="mt-4 block text-sm font-semibold text-[#202823]">Description <span className="font-normal text-[#758078]">(optional)</span>
+            <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What is this payment for?" maxLength={120} className="mt-2 h-12 w-full rounded-xl border border-[#C7D5CB] px-4 font-normal outline-none focus:border-[#1D7654] focus:ring-3 focus:ring-[#E8F3EC]" />
+          </label>
+          <p className="mt-3 text-xs text-[#758078]">Fees are only shown when provided by the backend transfer response or pricing endpoint.</p>
+          <div className="mt-5 flex gap-3"><Button type="button" variant="secondary" onClick={() => setStep(1)}>Back</Button><Button type="button" variant="primary" className="flex-1" disabled={numericAmount <= 0} onClick={() => setStep(3)}>Review payment</Button></div>
+        </Card>
+      )}
+
+      {step === 3 && (
+        <Card variant="elevated" className="p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-[#202823]">Review payment</h2>
+          <div className="mt-5 space-y-3">
+            <Review label="Sender" value={sender?.display_name || sender?.username || "Your wallet"} />
+            <Review label="Recipient" value={`${recipient?.display_name || recipient?.username} (@${recipient?.username})`} />
+            <Review label="Transfer amount" value={`${numericAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${sender?.currency || "KES"}`} />
+            <Review label="Fee" value="Provided by backend" />
+            <Review label="Total to debit" value="Calculated after backend quote" strong />
+          </div>
+          {description && <p className="mt-4 rounded-xl bg-[#F5F7F5] px-4 py-3 text-sm text-[#758078]">{description}</p>}
+          <div className="mt-5 flex gap-3"><Button type="button" variant="secondary" onClick={() => setStep(2)}>Back</Button><Button type="button" variant="primary" className="flex-1" onClick={() => setStep(4)}>Continue</Button></div>
+        </Card>
+      )}
+
+      {step === 4 && (
+        <Card variant="elevated" className="p-5 text-center sm:p-8">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#E8F3EC] text-[#124B38]"><SendIcon className="h-5 w-5" /></div>
+          <h2 className="mt-4 text-lg font-bold text-[#202823]">Confirm and send</h2>
+          <p className="mt-2 text-sm text-[#758078]">The transfer is submitted only once and will wait for a response from LinkPay.</p>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <Button type="button" variant="secondary" className="sm:flex-1" disabled={loading} onClick={() => setStep(3)}>Back</Button>
+            <Button type="button" variant="primary" className="sm:flex-1" disabled={loading} onClick={submit}>{loading ? <><Loader2 className="h-4 w-4 animate-spin" />Submitting…</> : "Confirm & send"}</Button>
+          </div>
+        </Card>
+      )}
+
+      {step === 5 && result && (
+        <Card variant="elevated" className="p-5 text-center sm:p-8">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#E8F3EC] text-[#1D7654]"><Check className="h-7 w-7" /></div>
+          <h2 className="mt-4 text-xl font-bold text-[#202823]">Payment submitted</h2>
+          <p className="mt-2 text-sm text-[#758078]">Success is shown only after the backend accepted the transfer.</p>
+          <div className="mt-6 space-y-3 text-left">
+            <Review label="Reference" value={result.reference || "Pending"} />
+            <Review label="Sender" value={sender?.display_name || sender?.username || "Wallet"} />
+            <Review label="Recipient" value={recipient?.display_name || recipient?.username || "Participant"} />
+            <Review label="Amount" value={`${result.amount || amount} ${result.currency || sender?.currency || "KES"}`} strong />
+            <Review label="Fee" value={result.fee != null ? `${result.fee} ${result.currency || "KES"}` : "Not provided"} />
+            <Review label="Status" value={result.status || "Submitted"} />
+          </div>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            {result.reference && <Link href={`/transactions/${result.reference}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-[#124B38] px-5 text-sm font-bold text-white hover:bg-[#1D7654]">View receipt</Link>}
+            <button type="button" onClick={() => router.push("/dashboard")} className="min-h-11 flex-1 rounded-xl border border-[#C7D5CB] px-5 text-sm font-bold text-[#202823] hover:bg-[#F5F7F5]">Back to overview</button>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function Review({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-[#EDF1EE] pb-3 last:border-0">
+      <span className="text-sm text-[#758078]">{label}</span>
+      <span className={`text-right text-sm text-[#202823] ${strong ? "font-bold" : "font-semibold"}`}>{value}</span>
     </div>
   );
 }

@@ -100,7 +100,7 @@ export default function MerchantPage() {
           <ul className="mt-3 divide-y divide-slate-100">
             {sales.slice(0, 10).map((t: any) => (
               <li key={t.id} className="py-2">
-                <a href={`/transactions/${t.reference}`} className="flex items-center justify-between text-sm hover:text-[#2563eb]">
+                <a href={`/transactions/${t.reference}`} className="flex items-center justify-between text-sm hover:text-info">
                   <div>
                     <p className="font-medium">{t.sender_name} <span className="text-slate-400">@{t.sender_username}</span></p>
                     <p className="text-xs text-slate-500">{new Date(t.created_at).toLocaleString()} · {t.reference}</p>

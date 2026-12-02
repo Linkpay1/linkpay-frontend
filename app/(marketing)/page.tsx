@@ -1,325 +1,78 @@
 import Link from "next/link";
 
-interface Stat {
-  value: string;
-  label: string;
-}
-
-interface Feature {
-  icon: string;
-  title: string;
-  description: string;
-  href: string;
-}
-
-interface Step {
-  number: string;
-  title: string;
-  description: string;
-}
-
-const HERO_STATS: Stat[] = [
-  { value: "5", label: "participant types" },
-  { value: "∞", label: "connections" },
-  { value: "24/7", label: "access" },
+const activity = [
+  { initials: "GB", name: "Green Basket Shop", detail: "Payment received", amount: "+ KES 1,500", color: "bg-[#E8F3EC] text-[#2F8F63]", positive: true },
+  { initials: "SC", name: "Studio Creative", detail: "Service payment", amount: "− KES 2,000", color: "bg-[#E8F3EC] text-[#1D7654]", positive: false },
+  { initials: "QS", name: "Quick Supplies", detail: "Supplier payment", amount: "− KES 850", color: "bg-[#F6ECD1] text-[#8A6B2E]", positive: false },
 ];
 
-const FEATURES: Feature[] = [
-  {
-    icon: "💸",
-    title: "Send money",
-    description: "Pay anyone on the network by username or public ID — fast, clear, and reference-linked.",
-    href: "/register",
-  },
-  {
-    icon: "📥",
-    title: "Receive payments",
-    description: "Share your LinkPay ID and get paid by individuals, merchants, and businesses.",
-    href: "/register",
-  },
-  {
-    icon: "📋",
-    title: "Request payments",
-    description: "Issue payment requests and invoices, track status, and get notified when paid.",
-    href: "/register",
-  },
-  {
-    icon: "🏪",
-    title: "Merchant tools",
-    description: "Accept customer payments, issue receipts, and manage sales in one dashboard.",
-    href: "/business",
-  },
-  {
-    icon: "🔒",
-    title: "Secure by design",
-    description: "Recipient verification, transaction limits, and audit trails protect every payment.",
-    href: "/security",
-  },
-  {
-    icon: "📊",
-    title: "Transaction history",
-    description: "Complete, filterable records of every payment you send or receive.",
-    href: "/register",
-  },
+const roles = [
+  { number: "01", title: "People", description: "Send and receive with confidence.", color: "bg-[#F6ECD1]", text: "text-[#8A6B2E]" },
+  { number: "02", title: "Businesses", description: "Collect payments with context.", color: "bg-[#E8F3EC]", text: "text-[#1D7654]" },
+  { number: "03", title: "Freelancers", description: "Turn work into clear requests.", color: "bg-[#E8F3EC]", text: "text-[#2F8F63]" },
+  { number: "04", title: "Suppliers", description: "Keep the whole chain moving.", color: "bg-[#EEF4EF]", text: "text-[#4A7965]" },
 ];
 
-const STEPS: Step[] = [
-  {
-    number: "01",
-    title: "Create your account",
-    description: "Sign up in under a minute. Choose your account type — individual, merchant, freelancer, supplier, or service provider.",
-  },
-  {
-    number: "02",
-    title: "Discover the network",
-    description: "Find people and businesses by username or LinkPay ID, and start building trusted relationships.",
-  },
-  {
-    number: "03",
-    title: "Transact with confidence",
-    description: "Send, receive, request, and invoice — every payment has a clear status, reference, and receipt.",
-  },
-];
+function ArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+function Sparkline() {
+  return <svg className="h-14 w-full" viewBox="0 0 340 56" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M0 43c24-7 32 2 52-7 22-10 24-3 43-7 23-5 28-21 48-14 22 8 27-5 46-3 19 2 25 13 43 5 24-10 31-3 51-12 18-8 25 1 37-5 12-5 14-2 20-7" stroke="#D4AF62" strokeWidth="2.5" strokeLinecap="round" /><path d="M0 43c24-7 32 2 52-7 22-10 24-3 43-7 23-5 28-21 48-14 22 8 27-5 46-3 19 2 25 13 43 5 24-10 31-3 51-12 18-8 25 1 37-5 12-5 14-2 20-7v56H0V43Z" fill="url(#area)" opacity=".5" /><defs><linearGradient id="area" x1="170" y1="0" x2="170" y2="56" gradientUnits="userSpaceOnUse"><stop stopColor="#D4AF62" stopOpacity=".35" /><stop offset="1" stopColor="#D4AF62" stopOpacity="0" /></linearGradient></defs></svg>;
+}
+
+function DashboardPreview() {
+  return (
+    <div className="animate-float-gentle relative mx-auto w-full max-w-[650px] lg:translate-y-8">
+      <div className="animate-glow-pulse absolute -inset-10 rounded-full bg-[#1D7654]/15 blur-3xl" aria-hidden="true" />
+      <div className="relative rounded-[32px] bg-[#124B38] p-2 shadow-[0_28px_70px_rgba(10,34,76,0.32)] sm:p-3 lg:rotate-[1.5deg]">
+        <div className="overflow-hidden rounded-[25px] bg-[#F5F7F5]">
+          <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-7"><div className="flex items-center gap-2.5"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#124B38] text-[10px] font-extrabold text-[#D4AF62]">LP</span><span className="text-sm font-bold text-[#124B38]">LinkPay</span></div><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Live testnet</div></div>
+          <div className="grid gap-4 p-4 sm:grid-cols-[1.08fr_.92fr] sm:p-6">
+            <div className="rounded-[22px] bg-[#124B38] p-5 text-white sm:p-6"><div className="flex items-start justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-100/55">Available balance</p><p className="mt-2 text-3xl font-bold tracking-[-0.055em] sm:text-[2.6rem]">KES 24,850<span className="text-base text-blue-100/55">.00</span></p></div><span className="rounded-lg bg-white/10 px-2 py-1 text-[10px] font-bold text-[#D4AF62]">KES</span></div><div className="mt-7 flex items-center justify-between text-[10px] text-blue-100/60"><span>Activity this month</span><span className="font-bold text-emerald-300">+18.4%</span></div><div className="mt-1"><Sparkline /></div><div className="mt-2 flex gap-2"><Link href="/send" className="flex min-h-10 flex-1 items-center justify-center rounded-lg bg-[#D4AF62] text-xs font-bold text-[#124B38] hover:bg-[#DFBF7E]">Send</Link><Link href="/receive" className="flex min-h-10 flex-1 items-center justify-center rounded-lg border border-white/15 text-xs font-semibold text-white hover:bg-white/10">Receive</Link></div></div>
+            <div className="rounded-[22px] border border-slate-200 bg-white p-4 sm:p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold text-[#124B38]">Recent activity</p><span className="text-[10px] text-slate-400">Today</span></div><div className="mt-2 divide-y divide-slate-100">{activity.map((item) => <div key={item.name} className="flex items-center gap-2.5 py-3"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${item.color}`}>{item.initials}</span><div className="min-w-0 flex-1"><p className="truncate text-[11px] font-bold text-[#124B38]">{item.name}</p><p className="mt-0.5 truncate text-[9px] text-slate-400">{item.detail}</p></div><span className={`shrink-0 text-[10px] font-bold ${item.positive ? "text-emerald-600" : "text-[#124B38]"}`}>{item.amount}</span></div>)}</div><div className="mt-2 rounded-lg bg-[#F2F6F3] px-3 py-2 text-[9px] text-slate-500"><span className="font-bold text-[#124B38]">LP-8A93D1</span> · Receipt ready</div></div>
+          </div>
+        </div>
+      </div>
+      <div className="animate-float-badge absolute -bottom-6 -left-3 flex items-center gap-3 rounded-2xl border border-white/80 bg-white px-4 py-3 shadow-xl shadow-[#124B38]/20 sm:-left-8"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E8F3EC] text-emerald-600">↓</span><div><p className="text-xs font-bold text-[#124B38]">Payment completed</p><p className="mt-0.5 text-[10px] text-slate-500">KES 1,500 from Green Basket</p></div></div>
+      <div className="animate-float-badge absolute -right-2 -top-6 hidden items-center gap-2 rounded-2xl border border-white/70 bg-[#124B38] px-3 py-2.5 text-white shadow-xl shadow-[#124B38]/20 sm:flex sm:-right-6" style={{ animationDelay: "-2.2s" }}><span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-300/15 text-emerald-300">↗</span><div><p className="text-[10px] font-bold">Network live</p><p className="mt-0.5 text-[9px] text-blue-100/55">32 connected participants</p></div></div>
+    </div>
+  );
+}
+
+function SendPanel() {
+  return <div className="relative overflow-hidden rounded-[30px] bg-[#E8F3EC] p-6 sm:p-8"><div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#B9D7C6]/35 blur-3xl" aria-hidden="true" /><div className="relative flex items-start justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1D7654]">Send money</p><h3 className="mt-3 text-2xl font-bold tracking-[-0.045em] text-[#124B38]">No guesswork. Just go.</h3></div><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#1D7654] shadow-sm">↗</span></div><div className="relative mt-8 rounded-2xl border border-white bg-white p-4 shadow-xl shadow-[#1D7654]/10"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">To</p><div className="mt-3 flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#124B38] text-[10px] font-bold text-[#D4AF62]">GB</span><div><p className="text-xs font-bold text-[#124B38]">Green Basket Shop</p><p className="mt-0.5 text-[10px] text-slate-400">@greenbasket</p></div><span className="ml-auto text-emerald-500">✓</span></div><div className="mt-5 border-t border-slate-100 pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Amount</p><p className="mt-1 text-2xl font-bold tracking-[-0.04em] text-[#124B38]">KES 1,500.00</p></div><div className="mt-4 flex items-center justify-between rounded-lg bg-[#124B38] px-3 py-2.5"><span className="text-[10px] text-blue-100/60">Reference included</span><span className="text-[10px] font-bold text-[#D4AF62]">LP-8A93D1</span></div></div></div>;
+}
+
+function ReceiptPanel() {
+  return <div className="rounded-[30px] bg-[#124B38] p-6 text-white sm:p-8"><div className="flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF62]">Built-in clarity</p><h3 className="mt-3 text-2xl font-bold tracking-[-0.045em]">A receipt for every relationship.</h3></div><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#D4AF62]">✓</span></div><div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.08] p-4"><div className="flex items-center justify-between border-b border-white/10 pb-3"><span className="text-[10px] text-blue-100/60">Payment status</span><span className="rounded-full bg-emerald-300/10 px-2 py-1 text-[9px] font-bold text-emerald-300">Completed</span></div><div className="mt-3 grid grid-cols-2 gap-4 text-[10px]"><div><p className="text-blue-100/50">Reference</p><p className="mt-1 font-bold text-white">LP-8A93D1</p></div><div><p className="text-blue-100/50">Amount</p><p className="mt-1 font-bold text-[#D4AF62]">KES 1,500</p></div></div></div></div>;
+}
 
 export default function Home() {
   return (
-    <div className="-mx-4">
-      {/* Hero section */}
-      <section className="relative overflow-hidden bg-charcoal-900">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1556740738-9a6d5f26e15d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center opacity-30" aria-hidden />
-        <div className="absolute -left-20 top-24 h-80 w-80 rounded-full bg-gold-600/20 blur-[100px]" aria-hidden />
-        <div className="absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-white/10 blur-[100px]" aria-hidden />
-
-        <div className="relative mx-auto max-w-6xl px-6 py-24 md:py-32 lg:py-40">
-          <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
-            <div className="space-y-6">
-              <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold text-gold-300 backdrop-blur-sm">
-                🧪 Testnet demo — Simulated balances · Not real money
-              </div>
-              <h1 className="text-5xl sm:text-6xl font-extrabold leading-tight tracking-tight text-white">
-                Move money<br />
-                <span className="text-gold-400">on your terms.</span>
-              </h1>
-              <p className="mt-4 max-w-lg text-lg text-slate-300 leading-relaxed">
-                LinkPay connects individuals, merchants, freelancers, suppliers, and service providers on one interoperable wallet network. Send, receive, request, and invoice — every payment clear, reference-linked, and simple.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link
-                  href="/register"
-                  className="rounded-xl bg-gold-500 px-8 py-4 font-bold text-white shadow-lg shadow-gold-500/25 transition-all hover:bg-gold-600 hover:-translate-y-0.5 hover:shadow-gold-500/40"
-                >
-                  Get started — it's free
-                </Link>
-                <Link
-                  href="/how-it-works"
-                  className="rounded-xl border border-white/20 bg-white/10 px-8 py-4 font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 hover:border-white/30"
-                >
-                  How it works
-                </Link>
-              </div>
-
-              <div className="mt-10 grid grid-cols-2 gap-4">
-                {HERO_STATS.map((s) => (
-                  <div key={s.label} className="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
-                    <p className="text-2xl font-bold text-gold-300 tabular-nums">{s.value}</p>
-                    <p className="mt-1 text-xs text-slate-300">{s.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Hero visual / mock product preview */}
-            <div className="relative mx-auto max-w-md">
-              <div className="absolute -right-8 -top-8 h-64 w-64 rounded-full bg-gold-600/20 blur-[80px]" aria-hidden />
-              <div className="relative rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-2xl backdrop-blur-md">
-                <div className="rounded-[1.5rem] bg-white p-6">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-charcoal-800 text-xs font-bold text-gold-400">LP</span>
-                      <span className="text-sm font-bold text-charcoal-900">LinkPay</span>
-                    </div>
-                    <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[10px] font-bold text-gold-700">Testnet</span>
-                  </div>
-                  <div className="rounded-[1rem] bg-charcoal-800 p-5 text-white">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-xs text-slate-300">Available demo balance</p>
-                      <button className="rounded-full p-1 text-slate-300 hover:text-white transition-colors" aria-label="Toggle balance visibility">👁</button>
-                    </div>
-                    <p className="mt-2 text-4xl font-bold tabular-nums">KES 24,850.00</p>
-                    <p className="mt-1 text-[10px] text-slate-400">Demo data · Not real money</p>
-                    <div className="mt-5 grid grid-cols-2 gap-3">
-                      <button className="rounded-lg bg-gold-500 py-2.5 text-center text-sm font-bold text-charcoal-900 hover:bg-gold-600 transition-colors">Send</button>
-                      <button className="rounded-lg border border-white/20 py-2.5 text-center text-sm font-semibold text-white hover:bg-white/10 transition-colors">Receive</button>
-                    </div>
-                  </div>
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-lg border border-border bg-surface-2 p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-slate-400">Received today</p>
-                      <p className="mt-1 text-sm font-bold text-success">+ KES 1,500</p>
-                    </div>
-                    <div className="rounded-lg border border-border bg-surface-2 p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-slate-400">Sent today</p>
-                      <p className="mt-1 text-sm font-bold text-charcoal-800">− KES 3,200</p>
-                    </div>
-                  </div>
-                  <p className="mt-5 text-xs font-semibold text-charcoal-600">Recent activity</p>
-                  <div className="mt-3 space-y-2">
-                    {[
-                      { name: "Green Basket Shop", detail: "Payment received · Today", amount: "+ KES 1,500", sign: "in" },
-                      { name: "Studio Creative", detail: "Service payment · Yesterday", amount: "− KES 2,000", sign: "out" },
-                      { name: "Quick Supplies", detail: "Supplier payment · Yesterday", amount: "− KES 850", sign: "out" },
-                    ].map((tx) => (
-                      <div key={tx.name} className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-xs">
-                          {tx.sign === "in" ? "↓" : "↑"}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-medium text-charcoal-800">{tx.name}</p>
-                          <p className="text-[10px] text-muted">{tx.detail}</p>
-                        </div>
-                        <p className={`text-xs font-semibold ${tx.sign === "in" ? "text-success" : "text-charcoal-800"}`}>{tx.amount}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="absolute -left-3 bottom-6 rounded-xl border border-border bg-white px-3 py-2 shadow-lg animate-fade-in-up" style={{ animationDelay: "0.6s" }}>
-                  <p className="text-[10px] font-semibold text-charcoal-800">Payment completed</p>
-                  <p className="text-[10px] text-muted">KES 1,500 · Green Basket Shop</p>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-[#F5F7F5]">
+      <section className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-[#F5F7F5] text-[#124B38]">
+        <div className="animate-drift-image absolute inset-y-0 right-0 hidden w-[57%] bg-[url('/hero.jpg')] bg-cover bg-[center_48%] opacity-[0.14] mix-blend-multiply lg:block" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#F5F7F5_0%,#F5F7F5_35%,rgba(247,248,244,0.82)_61%,rgba(247,248,244,0.22)_100%)]" aria-hidden="true" />
+        <div className="absolute -right-32 -top-40 h-[500px] w-[500px] rounded-full bg-[#E8F3EC]/70 blur-3xl" aria-hidden="true" /><div className="absolute -bottom-48 left-[35%] h-96 w-96 rounded-full bg-[#F6ECD1]/80 blur-3xl" aria-hidden="true" />
+        <div className="relative mx-auto grid min-h-[650px] max-w-[1440px] gap-14 px-6 pb-20 pt-16 sm:px-10 lg:grid-cols-[.78fr_1.22fr] lg:items-center lg:gap-5 lg:px-16 lg:pb-24 lg:pt-16 xl:px-20">
+          <div className="animate-fade-in-up relative z-10 max-w-[570px]"><div className="inline-flex items-center gap-2 rounded-full border border-[#d7e0ea] bg-white/75 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#1D7654] shadow-sm backdrop-blur-md"><span className="animate-pulse-soft h-1.5 w-1.5 rounded-full bg-emerald-500" /> Interoperable payment ecosystem <span className="font-normal tracking-normal text-slate-400">Testnet demo</span></div><h1 className="mt-7 max-w-[650px] text-balance text-[clamp(3.25rem,6.7vw,6.4rem)] font-bold leading-[0.9] tracking-[-0.08em]">Pay <span className="text-[#1D7654]">without limits.</span></h1><p className="mt-7 max-w-[500px] text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">LinkPay connects individuals, merchants, businesses, freelancers, suppliers, and service providers in one easier way to send, receive, request, and manage payments.</p><div className="mt-9 flex flex-col gap-3 sm:flex-row"><Link href="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#1D7654] px-6 py-3 font-bold text-white shadow-lg shadow-[#1D7654]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#165A43]">Create free account <ArrowIcon /></Link><Link href="/how-it-works" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#C7D5CB] bg-white/70 px-6 py-3 font-semibold text-[#124B38] transition-all duration-200 hover:border-[#1D7654]/40 hover:bg-white">See how it works</Link></div><div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t border-[#DDE6DF] pt-4 text-xs font-medium text-slate-500"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Clear transaction history</span><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#D4AF62]" /> Merchant-ready</span><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#1D7654]" /> Stellar infrastructure</span></div></div>
+          <div className="relative z-10 lg:-mr-12 xl:-mr-20"><DashboardPreview /></div>
         </div>
+        <div className="relative mx-auto grid max-w-[1440px] border-t border-[#DDE6DF] px-6 sm:grid-cols-3 sm:px-10 lg:px-16 xl:px-20"><div className="flex items-center gap-3 border-b border-[#DDE6DF] py-4 sm:border-b-0 sm:border-r sm:px-6 lg:px-8"><span className="text-lg font-bold text-[#1D7654]">01</span><span className="text-xs text-slate-500">Find the right participant</span></div><div className="flex items-center gap-3 border-b border-[#DDE6DF] py-4 sm:border-b-0 sm:border-r sm:px-6 lg:px-8"><span className="text-lg font-bold text-[#1D7654]">02</span><span className="text-xs text-slate-500">Send, receive, or request</span></div><div className="flex items-center gap-3 py-4 sm:px-6 lg:px-8"><span className="text-lg font-bold text-[#1D7654]">03</span><span className="text-xs text-slate-500">Track the receipt</span></div></div>
       </section>
 
-      {/* Who it's for */}
-      <section className="bg-white py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold tracking-tight text-charcoal-900">Built for every kind of participant</h2>
-            <p className="mt-3 text-muted max-w-xl mx-auto">
-              Whether you're paying a friend, running a shop, or invoicing a client, LinkPay works the way you do.
-            </p>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: "👤",
-                title: "Individuals",
-                description: "Pay friends, buy from merchants, receive money, save trusted recipients, and view full history.",
-              },
-              {
-                icon: "🏪",
-                title: "Merchants",
-                description: "Accept payments, issue receipts and invoices, pay suppliers, and review daily sales.",
-              },
-              {
-                icon: "💼",
-                title: "Freelancers",
-                description: "Request payment for completed work, issue invoices, and track earnings by client.",
-              },
-              {
-                icon: "🏭",
-                title: "Suppliers",
-                description: "Receive business payments, maintain customer records, and settle distributors.",
-              },
-            ].map((c) => (
-              <div key={c.title} className="rounded-2xl border border-border bg-surface-2 p-7 shadow-sm transition-all hover:border-gold-300 hover:-translate-y-1 hover:shadow-md group">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-50 group-hover:bg-gold-600 transition-colors mb-4">
-                  <span className="text-xl">{c.icon}</span>
-                </div>
-                <h3 className="text-lg font-semibold text-charcoal-900">{c.title}</h3>
-                <p className="mt-2 text-sm text-muted leading-relaxed">{c.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <section className="bg-[#124B38] px-6 py-20 text-white sm:px-10 lg:px-16 lg:py-24"><div className="mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF62]">One network, many ways to use it</p><h2 className="mt-4 max-w-2xl text-3xl font-bold leading-[1.04] tracking-[-0.06em] sm:text-5xl">The useful part is the connection.</h2></div><p className="max-w-sm text-sm leading-6 text-blue-100/65">LinkPay keeps the people, purpose, and proof around a payment in one place.</p></div><div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{roles.map((role) => <article key={role.number} className={`group rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-1 ${role.color}`}><div className="flex items-center justify-between"><span className={`text-[10px] font-bold uppercase tracking-[0.18em] ${role.text}`}>{role.title}</span><span className="text-xs font-bold text-slate-400">{role.number}</span></div><p className="mt-12 max-w-[170px] text-sm font-bold leading-5 text-[#124B38]">{role.description}</p><span className={`mt-6 inline-flex text-lg ${role.text}`} aria-hidden="true">↗</span></article>)}</div></div></section>
 
-      {/* How it works */}
-      <section className="bg-surface-3 py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold tracking-tight text-charcoal-900">Three steps to your first payment</h2>
-            <p className="mt-3 text-muted">
-              From sign-up to sent payment in minutes. Everything is clearly labeled and easy to reverse if something looks wrong.
-            </p>
-          </div>
-          <div className="grid gap-8 md:grid-cols-3">
-            {STEPS.map((s) => (
-              <div key={s.number} className="relative rounded-2xl border border-border bg-surface p-7 shadow-sm transition-all hover:border-gold-300 hover:shadow-md">
-                <div className="absolute -top-3 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-gold-600 text-white text-xs font-bold shadow-lg shadow-gold-600/30">
-                  {s.number}
-                </div>
-                <h3 className="mt-6 text-lg font-semibold text-charcoal-900">{s.title}</h3>
-                <p className="mt-3 text-sm text-muted leading-relaxed">{s.description}</p>
-                {s.number !== "03" && (
-                  <div className="mt-6 pt-4 border-t border-border flex items-center gap-2 text-xs font-semibold text-gold-600">
-                    Next step →
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <section className="bg-[#F5F7F5] px-6 py-20 sm:px-10 lg:px-16 lg:py-24"><div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1D7654]">Beyond the conventional wallet</p><h2 className="mt-4 max-w-xl text-3xl font-bold leading-[1.04] tracking-[-0.06em] text-[#124B38] sm:text-5xl">A connected payment ecosystem, built around real interactions.</h2><p className="mt-5 max-w-xl text-sm leading-6 text-slate-600">LinkPay is designed to connect the people and businesses involved in everyday financial transactions—not just move money between isolated accounts. Customers, merchants, suppliers, freelancers, and service providers can share one clear payment language.</p></div><div className="grid gap-3 sm:grid-cols-2"><div className="rounded-2xl border border-[#DDE6DF] bg-white p-5 shadow-sm"><p className="text-2xl font-bold text-[#1D7654]">01</p><h3 className="mt-7 text-sm font-bold text-[#124B38]">Interoperable by design</h3><p className="mt-2 text-xs leading-5 text-slate-500">Different participants, one unified experience for sending, receiving, requesting, and managing payments.</p></div><div className="rounded-2xl border border-[#DDE6DF] bg-white p-5 shadow-sm"><p className="text-2xl font-bold text-[#8A6B2E]">02</p><h3 className="mt-7 text-sm font-bold text-[#124B38]">Visibility included</h3><p className="mt-2 text-xs leading-5 text-slate-500">Transaction records, payment statuses, and references make every financial interaction easier to follow.</p></div><div className="rounded-2xl border border-[#DDE6DF] bg-white p-5 shadow-sm"><p className="text-2xl font-bold text-[#2F8F63]">03</p><h3 className="mt-7 text-sm font-bold text-[#124B38]">Built on Stellar infrastructure</h3><p className="mt-2 text-xs leading-5 text-slate-500">A modern foundation for transparent, efficient, and scalable digital transactions.</p></div><div className="rounded-2xl border border-[#DDE6DF] bg-white p-5 shadow-sm"><p className="text-2xl font-bold text-[#4A7965]">04</p><h3 className="mt-7 text-sm font-bold text-[#124B38]">Focused on useful flows</h3><p className="mt-2 text-xs leading-5 text-slate-500">Peer-to-peer payments, merchant requests, QR payments, history, and business payment management.</p></div></div></div></section>
 
-      {/* Trust bar */}
-      <section className="bg-white py-12">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="flex flex-wrap justify-center gap-8 md:gap-16 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-            <div className="flex items-center gap-2">
-              <svg className="h-5 w-5 text-charcoal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <span className="text-sm font-medium text-charcoal-600">Encrypted in transit</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <svg className="h-5 w-5 text-charcoal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span className="text-sm font-medium text-charcoal-600">Recipient verification</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <svg className="h-5 w-5 text-charcoal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              <span className="text-sm font-medium text-charcoal-600">Clear audit trail</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section className="bg-white px-6 py-20 sm:px-10 lg:px-16 lg:py-28"><div className="mx-auto max-w-7xl"><div className="max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1D7654]">Product, not promises</p><h2 className="mt-4 text-3xl font-bold leading-[1.04] tracking-[-0.06em] text-[#124B38] sm:text-5xl">The right detail, at the right moment.</h2></div><div className="mt-12 grid gap-5 lg:grid-cols-[1.08fr_.92fr]"><SendPanel /><div className="grid gap-5"><ReceiptPanel /><div className="rounded-[30px] border border-[#f2dfbb] bg-[#FCF8EE] p-6 sm:p-8"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8A6B2E]">Payment requests</p><div className="mt-3 flex items-end justify-between gap-4"><h3 className="max-w-sm text-2xl font-bold tracking-[-0.045em] text-[#124B38]">Ask clearly. Get paid with less chasing.</h3><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#8A6B2E] shadow-sm">↗</span></div><div className="mt-7 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF4EF] text-[10px] font-bold text-[#4A7965]">AM</span><div className="flex-1"><p className="text-xs font-bold text-[#124B38]">Website deposit</p><p className="mt-1 text-[10px] text-slate-400">Pending · LP-31D4AC</p></div><span className="text-xs font-bold text-[#8A6B2E]">KES 8,000</span></div></div></div></div></div></section>
 
-      {/* CTA */}
-      <section className="py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="rounded-2xl border border-border-strong bg-charcoal-800 p-8 md:p-12 text-center">
-            <h2 className="text-3xl font-bold text-white mb-3">Ready to join the network?</h2>
-            <p className="mt-3 text-slate-300 max-w-2xl mx-auto mb-8">
-              Create your LinkPay wallet and start sending, receiving, and invoicing today. No setup fees. No hidden charges.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link
-                href="/register"
-                className="rounded-xl bg-gold-500 px-8 py-4 font-bold text-white shadow-lg shadow-gold-500/25 transition-all hover:bg-gold-600 hover:-translate-y-0.5"
-              >
-                Create free account
-              </Link>
-              <Link
-                href="/how-it-works"
-                className="rounded-xl border border-white/20 bg-white/10 px-8 py-4 font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 hover:border-white/30"
-              >
-                Learn more
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section className="border-y border-[#DDE6DF] bg-[#F5F7F5] px-6 py-20 sm:px-10 lg:px-16 lg:py-24"><div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.72fr_1.28fr] lg:items-center"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1D7654]">Simple by design</p><h2 className="mt-4 max-w-md text-3xl font-bold leading-[1.04] tracking-[-0.06em] text-[#124B38] sm:text-5xl">Every transaction leaves a useful trail.</h2><p className="mt-5 max-w-md text-sm leading-6 text-slate-600">Know who it was with, what it was for, and where to find it again. That is the difference between moving money and managing a relationship.</p><Link href="/security" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#1D7654] hover:text-[#124B38]">See how LinkPay builds trust <ArrowIcon /></Link></div><div className="grid gap-3 sm:grid-cols-3"><div className="rounded-2xl bg-white p-5 shadow-sm"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F3EC] text-sm font-bold text-[#1D7654]">@</span><h3 className="mt-7 text-sm font-bold text-[#124B38]">Identity first</h3><p className="mt-2 text-xs leading-5 text-slate-500">Find participants by username or LinkPay ID.</p></div><div className="rounded-2xl bg-white p-5 shadow-sm"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6ECD1] text-sm font-bold text-[#8A6B2E]">↔</span><h3 className="mt-7 text-sm font-bold text-[#124B38]">Context included</h3><p className="mt-2 text-xs leading-5 text-slate-500">Add notes and references as money moves.</p></div><div className="rounded-2xl bg-white p-5 shadow-sm"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F3EC] text-sm font-bold text-[#2F8F63]">✓</span><h3 className="mt-7 text-sm font-bold text-[#124B38]">Proof later</h3><p className="mt-2 text-xs leading-5 text-slate-500">Searchable history with clear statuses.</p></div></div></div></section>
 
-      <footer className="border-t border-border bg-white py-10 text-center text-xs text-slate-400">
-        <p>LinkPay is a working name. Verify name, domain and trademark availability before committing.</p>
-        <p className="mt-1">Test environment — balances are simulated, not real money.</p>
-      </footer>
+      <section className="relative overflow-hidden bg-[#124B38] px-6 py-20 text-white sm:px-10 lg:px-16 lg:py-24"><div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#1D7654]/45 blur-3xl" aria-hidden="true" /><div className="absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-[#D4AF62]/15 blur-3xl" aria-hidden="true" /><div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 md:flex-row md:items-end"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF62]">Our vision</p><h2 className="mt-4 max-w-2xl text-4xl font-bold leading-[1.02] tracking-[-0.06em] sm:text-5xl">Make financial interactions simpler, more accessible, and easier to manage.</h2><p className="mt-5 max-w-lg text-sm leading-6 text-blue-100/65">Create a demo account and explore the foundation for a connected payment ecosystem.</p></div><div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row"><Link href="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D4AF62] px-6 py-3 font-bold text-[#124B38] hover:bg-[#DFBF7E]">Create account <ArrowIcon /></Link><Link href="/login" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 py-3 font-semibold text-white hover:bg-white/10">Log in</Link></div></div></section>
+
+      <footer className="border-t border-[#DDE6DF] bg-white px-6 py-8 sm:px-10 lg:px-16"><div className="mx-auto flex max-w-7xl flex-col gap-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><p>Test environment — balances are simulated, not real money.</p><p className="text-slate-400">LinkPay is a working name. Verify name, domain and trademark availability before committing.</p></div></footer>
     </div>
   );
 }
